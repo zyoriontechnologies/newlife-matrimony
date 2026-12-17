@@ -13,13 +13,18 @@ import {
   MapPin,
   MessageCircle,
   Phone,
-  User,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useRazorpayCheckout } from "@/components/RazorpayCheckoutModal";
 import type { PublicProfile } from "@/lib/types";
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] || ""}${parts[parts.length - 1][0] || ""}`.toUpperCase();
+}
 
 export default function ProfileDetailPage() {
   const params = useParams<{ id: string }>();
@@ -72,17 +77,17 @@ export default function ProfileDetailPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Failed to unlock contact.");
+        setError(data.error || "Failed to unlock contact details.");
       } else {
         setProfile(data.profile);
         setRemainingCredits(data.remainingCredits);
         setSuccessMsg(
-          "Contact details unlocked! Visible for 30 days from today."
+          "Contact details unlocked. Access remains active for 30 days."
         );
         router.refresh();
       }
     } catch {
-      setError("Network error while unlocking.");
+      setError("Network error while unlocking contact details.");
     } finally {
       setUnlocking(false);
     }
@@ -97,7 +102,7 @@ export default function ProfileDetailPage() {
       targetProfileId: profile.id,
       onSuccess: () => {
         setSuccessMsg(
-          "Silver ₹20 payment verified! Contact details unlocked for 30 days."
+          "Payment confirmed. Contact details unlocked for 30 days."
         );
         loadProfile();
         router.refresh();
@@ -133,7 +138,7 @@ export default function ProfileDetailPage() {
             className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#0E2A47] px-5 py-2.5 text-xs font-semibold text-white"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Matches
+            Discover Profiles
           </Link>
         </div>
       </div>
@@ -157,7 +162,7 @@ export default function ProfileDetailPage() {
         className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#4A5565] uppercase transition-colors hover:text-[#C81E5A]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        Back to Matches
+        Discover Profiles
       </Link>
 
       {error && (
@@ -175,64 +180,55 @@ export default function ProfileDetailPage() {
       )}
 
       <div className="animate-fade-up mt-5 grid gap-8 lg:grid-cols-12">
-        {/* Left: Portrait & Key Identity */}
+        {/* Left: Typographic Identity & Summary */}
         <aside className="lg:col-span-4">
-          <div className="overflow-hidden rounded-xl border border-[#E5DFD2] bg-white">
-            <div className="relative aspect-[4/4.2] w-full bg-[#F3EFE6]">
-              {profile.photo_url ? (
-                <img
-                  src={profile.photo_url}
-                  alt={profile.full_name}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[#F3EFE6] to-[#EBE5D8]/60">
-                  <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#E5DFD2] bg-white">
-                    <User className="h-9 w-9 text-[#0E2A47]/40" />
-                  </div>
-                  <span className="mt-3 text-xs font-medium text-[#76808F]">
-                    No photo uploaded
-                  </span>
-                </div>
-              )}
+          <div className="rounded-xl border border-[#E5DFD2] bg-white p-6 sm:p-7">
+            <div className="flex items-center gap-4 border-b border-[#E5DFD2] pb-5">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] font-display text-2xl font-semibold text-[#0E2A47]">
+                {getInitials(profile.full_name)}
+              </div>
+              <div className="min-w-0">
+                <h1 className="font-display text-3xl leading-tight font-semibold text-[#0E2A47]">
+                  {profile.full_name}
+                </h1>
+                <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-[#4A5565]">
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-[#C81E5A]" />
+                  {profile.region}
+                </p>
+              </div>
             </div>
 
-            <div className="p-6">
-              <h1 className="font-display text-3xl leading-tight font-semibold text-[#0E2A47]">
-                {profile.full_name}
-              </h1>
-              <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-[#4A5565]">
-                <MapPin className="h-3.5 w-3.5 text-[#C81E5A]" />
-                {profile.region}
-              </p>
-
-              <dl className="mt-5 divide-y divide-[#E5DFD2] border-t border-[#E5DFD2] text-xs">
-                <div className="flex justify-between py-2.5">
-                  <dt className="text-[#76808F]">Age</dt>
-                  <dd className="font-semibold text-[#141E28]">
-                    {profile.age} years
-                  </dd>
-                </div>
-                <div className="flex justify-between py-2.5">
-                  <dt className="text-[#76808F]">Marital Status</dt>
-                  <dd className="font-semibold text-[#141E28]">
-                    {profile.marital_status}
-                  </dd>
-                </div>
-                <div className="flex justify-between pt-2.5">
-                  <dt className="text-[#76808F]">Religion</dt>
-                  <dd className="font-semibold text-[#141E28]">
-                    {profile.religion}
-                  </dd>
-                </div>
-              </dl>
-            </div>
+            <dl className="mt-4 divide-y divide-[#E5DFD2] text-xs">
+              <div className="flex justify-between py-3">
+                <dt className="text-[#76808F]">Gender</dt>
+                <dd className="font-semibold text-[#141E28]">
+                  {profile.gender}
+                </dd>
+              </div>
+              <div className="flex justify-between py-3">
+                <dt className="text-[#76808F]">Age</dt>
+                <dd className="font-semibold text-[#141E28]">
+                  {profile.age} years
+                </dd>
+              </div>
+              <div className="flex justify-between py-3">
+                <dt className="text-[#76808F]">Marital Status</dt>
+                <dd className="font-semibold text-[#141E28]">
+                  {profile.marital_status}
+                </dd>
+              </div>
+              <div className="flex justify-between pt-3">
+                <dt className="text-[#76808F]">Religion</dt>
+                <dd className="font-semibold text-[#141E28]">
+                  {profile.religion}
+                </dd>
+              </div>
+            </dl>
           </div>
         </aside>
 
-        {/* Right: Background, Career & Contact Unlock */}
+        {/* Right: Background, Career & Contact Access */}
         <div className="space-y-6 lg:col-span-8">
-          {/* Structured Information Panel */}
           <section className="rounded-xl border border-[#E5DFD2] bg-white p-6 sm:p-8">
             <h2 className="font-display text-2xl font-semibold text-[#0E2A47]">
               Background &amp; Career
@@ -241,7 +237,7 @@ export default function ProfileDetailPage() {
             <dl className="mt-4 divide-y divide-[#E5DFD2] border-t border-[#E5DFD2] text-sm">
               <div className="grid gap-1 py-3.5 sm:grid-cols-3 sm:gap-4">
                 <dt className="text-xs font-semibold tracking-wide text-[#76808F] uppercase">
-                  Caste &amp; Subcaste
+                  Community &amp; Subcaste
                 </dt>
                 <dd className="font-medium text-[#141E28] sm:col-span-2">
                   {profile.caste}
@@ -275,7 +271,6 @@ export default function ProfileDetailPage() {
             </dl>
           </section>
 
-          {/* Direct Contact Panel */}
           <section className="rounded-xl border border-[#E5DFD2] bg-white p-6 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5DFD2] pb-4">
               <div className="flex items-center gap-2">
@@ -285,18 +280,18 @@ export default function ProfileDetailPage() {
                   <Lock className="h-5 w-5 text-[#C81E5A]" />
                 )}
                 <h2 className="font-display text-2xl font-semibold text-[#0E2A47]">
-                  Direct Contact Details
+                  Contact Details
                 </h2>
               </div>
 
               {profile.is_unlocked && expiryDateStr ? (
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2F7D32]">
                   <Clock className="h-3.5 w-3.5" />
-                  Visible until {expiryDateStr} (30 days)
+                  Contact Access until {expiryDateStr} (30 days)
                 </span>
               ) : (
                 <span className="text-xs text-[#76808F]">
-                  Unlocked details remain visible for 30 days
+                  Contact details remain accessible for 30 days per unlock
                 </span>
               )}
             </div>
@@ -308,7 +303,7 @@ export default function ProfileDetailPage() {
                     <Mail className="h-4 w-4 text-[#2F7D32]" />
                     <div>
                       <dt className="text-[11px] font-semibold tracking-wider text-[#76808F] uppercase">
-                        Email ID
+                        Email Address
                       </dt>
                       <dd className="font-semibold text-[#0E2A47]">
                         <a
@@ -422,7 +417,7 @@ export default function ProfileDetailPage() {
               <div className="mt-5">
                 <dl className="divide-y divide-[#E5DFD2] text-sm opacity-65">
                   <div className="flex justify-between py-3">
-                    <dt className="text-[#76808F]">Email ID</dt>
+                    <dt className="text-[#76808F]">Email Address</dt>
                     <dd className="font-mono text-xs text-[#76808F]">
                       ••••••@••••.com
                     </dd>
@@ -452,7 +447,7 @@ export default function ProfileDetailPage() {
                       <LockOpen className="h-4 w-4" />
                       {unlocking
                         ? "Unlocking..."
-                        : `Unlock with 1 Credit (${remainingCredits} left)`}
+                        : `Unlock Contact Details (1 Credit • ${remainingCredits} left)`}
                     </button>
                   )}
 
@@ -464,15 +459,15 @@ export default function ProfileDetailPage() {
                   >
                     <LockOpen className="h-4 w-4" />
                     {busy
-                      ? "Preparing Checkout..."
-                      : "Silver Unlock • ₹20 (30 Days)"}
+                      ? "Preparing Payment..."
+                      : "Silver Contact Access • ₹20 (30 Days)"}
                   </button>
 
                   <Link
                     href="/plans"
                     className="flex min-h-[44px] items-center justify-center rounded-lg border border-[#E5DFD2] bg-white px-5 py-2.5 text-sm font-semibold text-[#0E2A47] transition-colors hover:border-[#0E2A47]"
                   >
-                    Compare Packs
+                    View Pricing
                   </Link>
                 </div>
               </div>

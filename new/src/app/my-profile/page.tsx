@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  AlertCircle,
-  CheckCircle2,
-  Clock,
-  ImagePlus,
-  Save,
-  User,
-} from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock, Save } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -21,11 +14,16 @@ interface UnlockedItem {
   profile: PublicProfile | null;
 }
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] || ""}${parts[parts.length - 1][0] || ""}`.toUpperCase();
+}
+
 export default function MyProfilePage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -48,7 +46,6 @@ export default function MyProfilePage() {
     education: "",
     occupation: "",
     description: "",
-    photo_url: "",
   });
 
   const loadData = useCallback(async () => {
@@ -79,7 +76,6 @@ export default function MyProfilePage() {
       education: u.education || "",
       occupation: u.occupation || "",
       description: u.description || "",
-      photo_url: u.photo_url || "",
     });
     setCredits(meData.remainingCredits || 0);
     setSubscriptions(meData.subscriptions || []);
@@ -94,28 +90,6 @@ export default function MyProfilePage() {
   useEffect(() => {
     loadData();
   }, [loadData]);
-
-  async function handlePhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    setError("");
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Upload failed.");
-      } else {
-        setForm((p) => ({ ...p, photo_url: data.url }));
-      }
-    } catch {
-      setError("Failed to upload photo.");
-    } finally {
-      setUploading(false);
-    }
-  }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -132,7 +106,7 @@ export default function MyProfilePage() {
       if (!res.ok) {
         setError(data.error || "Update failed.");
       } else {
-        setSuccess("Your profile has been updated.");
+        setSuccess("Your matrimonial profile has been updated.");
         router.refresh();
       }
     } catch {
@@ -158,20 +132,12 @@ export default function MyProfilePage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="animate-fade-up grid gap-8 lg:grid-cols-12">
-        {/* Left: Account Summary & Unlocked Contacts */}
+        {/* Left: Account Summary & Contact Access */}
         <aside className="space-y-6 lg:col-span-4">
           <div className="rounded-xl border border-[#E5DFD2] bg-white p-6">
             <div className="flex items-center gap-3.5 border-b border-[#E5DFD2] pb-5">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E5DFD2] bg-[#FAF8F4]">
-                {form.photo_url ? (
-                  <img
-                    src={form.photo_url}
-                    alt={form.full_name}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <User className="h-6 w-6 text-[#76808F]" />
-                )}
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-[#E5DFD2] bg-[#FAF8F4] font-display text-xl font-semibold text-[#0E2A47]">
+                {getInitials(form.full_name || "NM")}
               </div>
               <div>
                 <h2 className="font-display text-2xl font-semibold text-[#0E2A47]">
@@ -189,7 +155,7 @@ export default function MyProfilePage() {
                 <dd className="font-semibold text-[#2F7D32]">{credits}</dd>
               </div>
               <div className="flex justify-between py-2.5">
-                <dt className="text-[#76808F]">Active Plans</dt>
+                <dt className="text-[#76808F]">Active Credit Packs</dt>
                 <dd className="font-semibold text-[#0E2A47]">
                   {subscriptions.length}
                 </dd>
@@ -200,13 +166,13 @@ export default function MyProfilePage() {
               href="/plans"
               className="mt-4 flex min-h-[40px] w-full items-center justify-center rounded-lg bg-[#0E2A47] text-xs font-semibold text-white transition-colors hover:bg-[#C81E5A]"
             >
-              Manage Membership
+              View Pricing &amp; Credits
             </Link>
           </div>
 
           <div className="rounded-xl border border-[#E5DFD2] bg-white p-6">
             <h3 className="text-xs font-semibold tracking-wider text-[#0E2A47] uppercase">
-              Unlocked Contacts (30-Day Window)
+              Active Contact Access (30-Day Window)
             </h3>
             {unlocks.length === 0 ? (
               <p className="mt-3 text-xs text-[#76808F]">
@@ -231,7 +197,7 @@ export default function MyProfilePage() {
                       </p>
                       <p className="mt-0.5 flex items-center gap-1 text-xs text-[#2F7D32]">
                         <Clock className="h-3 w-3" />
-                        Visible until {exp}
+                        Access until {exp}
                       </p>
                     </Link>
                   );
@@ -241,12 +207,12 @@ export default function MyProfilePage() {
           </div>
         </aside>
 
-        {/* Right: Edit Profile */}
+        {/* Right: Edit My Matrimonial Profile */}
         <section className="lg:col-span-8">
           <div className="rounded-xl border border-[#E5DFD2] bg-white p-6 sm:p-8">
             <div className="border-b border-[#E5DFD2] pb-5">
               <h1 className="font-display text-3xl font-semibold text-[#0E2A47]">
-                Edit My Profile
+                My Matrimonial Profile
               </h1>
               <p className="mt-1 text-xs text-[#76808F]">
                 Email: {form.email} • Phone: {form.phone}
@@ -268,30 +234,6 @@ export default function MyProfilePage() {
             )}
 
             <form onSubmit={handleSave} className="mt-6 space-y-5">
-              <div className="flex items-center gap-4">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E5DFD2] bg-[#FAF8F4]">
-                  {form.photo_url ? (
-                    <img
-                      src={form.photo_url}
-                      alt="Profile"
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <ImagePlus className="h-6 w-6 text-[#76808F]" />
-                  )}
-                </div>
-                <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-lg border border-[#E5DFD2] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0E2A47] hover:border-[#0E2A47]">
-                  <ImagePlus className="h-4 w-4 text-[#C81E5A]" />
-                  {uploading ? "Uploading..." : "Change Photo"}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handlePhotoUpload}
-                    className="hidden"
-                  />
-                </label>
-              </div>
-
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className={labelClass}>Full Name</label>
@@ -346,7 +288,7 @@ export default function MyProfilePage() {
                 />
 
                 <div>
-                  <label className={labelClass}>Caste</label>
+                  <label className={labelClass}>Community / Caste</label>
                   <input
                     type="text"
                     required
@@ -412,7 +354,7 @@ export default function MyProfilePage() {
               <div className="border-t border-[#E5DFD2] pt-5">
                 <button
                   type="submit"
-                  disabled={saving || uploading}
+                  disabled={saving}
                   className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#0E2A47] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#C81E5A] disabled:opacity-60"
                 >
                   <Save className="h-4 w-4" />

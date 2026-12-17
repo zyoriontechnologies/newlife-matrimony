@@ -82,8 +82,8 @@ export function Navbar() {
             <span className="font-display text-xl font-semibold tracking-tight text-[#0E2A47]">
               New<span className="text-[#C81E5A]">Life</span> Matrimony
             </span>
-            <span className="mt-0.5 text-[10px] font-medium tracking-[0.18em] text-[#76808F] uppercase">
-              Curated Introductions
+            <span className="mt-0.5 text-[10px] font-medium tracking-[0.16em] text-[#76808F] uppercase">
+              Direct. Respectful. Transparent.
             </span>
           </div>
         </Link>
@@ -91,15 +91,15 @@ export function Navbar() {
         <nav className="hidden items-center gap-8 md:flex">
           {user && (
             <Link href="/browse" className={navLinkClass("/browse")}>
-              Browse Matches
+              Discover Profiles
             </Link>
           )}
           <Link href="/plans" className={navLinkClass("/plans")}>
-            Membership Plans
+            Pricing
           </Link>
           {user && (
             <Link href="/my-profile" className={navLinkClass("/my-profile")}>
-              My Profile
+              My Matrimonial Profile
             </Link>
           )}
         </nav>
@@ -113,7 +113,7 @@ export function Navbar() {
                 href="/plans"
                 className="border-r border-[#E5DFD2] pr-4 text-xs font-medium text-[#4A5565] transition-colors hover:text-[#0E2A47]"
               >
-                Credits:{" "}
+                Contact Credits:{" "}
                 <span className="font-semibold text-[#2F7D32]">{credits}</span>
               </Link>
               <Link
@@ -143,7 +143,7 @@ export function Navbar() {
                 href="/register"
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#0E2A47] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#C81E5A]"
               >
-                Register Free
+                Create Free Profile
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -170,7 +170,7 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className="flex min-h-[44px] items-center justify-between py-2 text-sm font-medium text-[#0E2A47]"
               >
-                Browse Matches
+                Discover Profiles
                 <ArrowRight className="h-4 w-4 text-[#76808F]" />
               </Link>
             )}
@@ -179,7 +179,7 @@ export function Navbar() {
               onClick={() => setMobileOpen(false)}
               className="flex min-h-[44px] items-center justify-between py-2 text-sm font-medium text-[#0E2A47]"
             >
-              Membership Plans
+              Pricing
               <ArrowRight className="h-4 w-4 text-[#76808F]" />
             </Link>
             {user && (
@@ -188,7 +188,7 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className="flex min-h-[44px] items-center justify-between py-2 text-sm font-medium text-[#0E2A47]"
               >
-                My Profile
+                My Matrimonial Profile
                 <span className="text-xs font-semibold text-[#2F7D32]">
                   {credits} credits
                 </span>
@@ -196,7 +196,7 @@ export function Navbar() {
             )}
           </div>
 
-          <div className="mt-4 pt-3 border-t border-[#E5DFD2]">
+          <div className="mt-4 border-t border-[#E5DFD2] pt-3">
             {user ? (
               <button
                 type="button"
@@ -220,7 +220,7 @@ export function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   className="flex min-h-[44px] items-center justify-center rounded-lg bg-[#0E2A47] text-sm font-semibold text-white"
                 >
-                  Register Free
+                  Create Free Profile
                 </Link>
               </div>
             )}

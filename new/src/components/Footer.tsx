@@ -17,9 +17,9 @@ export function Footer() {
               </span>
             </div>
             <p className="mt-3 max-w-md text-xs leading-relaxed text-[#4A5565]">
-              A direct, privacy-respecting matrimonial platform for South &amp;
-              North Indian families. Free registration, verified age
-              eligibility, and 30-day contact access without chat clutter.
+              Direct. Respectful. Transparent. A focused matrimonial service
+              for South and North India—no likes, no endless swiping, and no
+              internal chat.
             </p>
           </div>
 
@@ -30,7 +30,7 @@ export function Footer() {
             <ul className="mt-3 space-y-2 text-xs text-[#4A5565]">
               <li>
                 <Link href="/register" className="hover:text-[#C81E5A]">
-                  Free Registration
+                  Create Free Profile
                 </Link>
               </li>
               <li>
@@ -40,7 +40,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/plans" className="hover:text-[#C81E5A]">
-                  Membership Plans
+                  Pricing &amp; Contact Packs
                 </Link>
               </li>
             </ul>
@@ -48,19 +48,19 @@ export function Footer() {
 
           <div>
             <p className="text-xs font-semibold tracking-wider text-[#0E2A47] uppercase">
-              Privacy &amp; Standards
+              Standards
             </p>
             <ul className="mt-3 space-y-2 text-xs text-[#4A5565]">
-              <li>21+ Groom / 18+ Bride Eligibility</li>
-              <li>30-Day Contact Visibility Window</li>
-              <li>Razorpay Secured Checkout</li>
+              <li>21+ Men / 18+ Women Eligibility</li>
+              <li>30-Day Contact Access per Unlock</li>
+              <li>Secure Online Payments</li>
             </ul>
           </div>
         </div>
 
         <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-[#E5DFD2] pt-6 text-[11px] text-[#76808F] sm:flex-row sm:items-center">
           <span>NewLife Matrimony • South &amp; North India</span>
-          <span>Direct Contact Introductions • No Internal Chat</span>
+          <span>Direct Contact via Email, Phone &amp; WhatsApp</span>
         </div>
       </div>
     </footer>

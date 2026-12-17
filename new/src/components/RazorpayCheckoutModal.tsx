@@ -44,7 +44,7 @@ export function useRazorpayCheckout() {
   } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function loadRazorpayScript(): Promise<boolean> {
+  async function loadCheckoutScript(): Promise<boolean> {
     if (window.Razorpay) return true;
     return new Promise((resolve) => {
       const script = document.createElement("script");
@@ -70,7 +70,7 @@ export function useRazorpayCheckout() {
       });
       const data = await res.json();
       if (!res.ok) {
-        onError(data.error || "Could not create payment order.");
+        onError(data.error || "Could not initiate payment.");
         setBusy(false);
         return;
       }
@@ -83,9 +83,9 @@ export function useRazorpayCheckout() {
         return;
       }
 
-      const loaded = await loadRazorpayScript();
+      const loaded = await loadCheckoutScript();
       if (!loaded || !window.Razorpay) {
-        onError("Failed to load Razorpay Checkout SDK.");
+        onError("Unable to open secure payment checkout.");
         setBusy(false);
         return;
       }
@@ -95,7 +95,7 @@ export function useRazorpayCheckout() {
         amount: order.amount,
         currency: order.currency,
         name: "NewLife Matrimony",
-        description: `${order.plan.name} Plan — ₹${order.plan.priceInr}`,
+        description: `${order.plan.name} — ₹${order.plan.priceInr}`,
         order_id: order.orderId,
         theme: { color: "#0E2A47" },
         handler: async (response: {
@@ -124,7 +124,7 @@ export function useRazorpayCheckout() {
       rzp.open();
       setBusy(false);
     } catch {
-      onError("Payment initialization error.");
+      onError("Unable to initialize payment.");
       setBusy(false);
     }
   }
@@ -133,7 +133,7 @@ export function useRazorpayCheckout() {
     startCheckout,
     busy,
     TestModal: testModalOrder ? (
-      <TestRazorpayModal
+      <TestPaymentModal
         order={testModalOrder.order}
         targetProfileId={testModalOrder.targetProfileId}
         onClose={() => setTestModalOrder(null)}
@@ -152,7 +152,7 @@ export function useRazorpayCheckout() {
   };
 }
 
-function TestRazorpayModal({
+function TestPaymentModal({
   order,
   targetProfileId,
   onClose,
@@ -168,7 +168,7 @@ function TestRazorpayModal({
   const [method, setMethod] = useState<"upi" | "card">("upi");
   const [submitting, setSubmitting] = useState(false);
 
-  async function handleConfirmTestPayment() {
+  async function handleConfirmPayment() {
     setSubmitting(true);
     try {
       const res = await fetch("/api/payments/verify", {
@@ -184,12 +184,12 @@ function TestRazorpayModal({
       });
       const data = await res.json();
       if (!res.ok) {
-        onError(data.error || "Test payment failed.");
+        onError(data.error || "Payment could not be completed.");
       } else {
         onSuccess();
       }
     } catch {
-      onError("Test payment verification failed.");
+      onError("Payment verification failed.");
     } finally {
       setSubmitting(false);
     }
@@ -205,7 +205,7 @@ function TestRazorpayModal({
         <div className="flex items-center justify-between border-b border-[#E5DFD2] bg-[#0E2A47] px-6 py-4 text-white">
           <div>
             <p className="text-[11px] font-medium tracking-widest text-[#E7CD78] uppercase">
-              Razorpay Test Mode
+              Secure Online Payment
             </p>
             <h3 className="font-display text-xl font-semibold">
               NewLife Matrimony
@@ -225,21 +225,27 @@ function TestRazorpayModal({
           <div className="flex items-center justify-between border-b border-[#E5DFD2] pb-4">
             <div>
               <p className="text-sm font-semibold text-[#0E2A47]">
-                {order.plan.name} Plan
+                {order.plan.code === "silver"
+                  ? "Silver Contact Access"
+                  : `${order.plan.name} Credit Pack`}
               </p>
-              <p className="text-xs text-[#76808F]">{order.plan.tagline}</p>
+              <p className="text-xs text-[#76808F]">
+                {order.plan.contacts}{" "}
+                {order.plan.contacts === 1 ? "contact" : "contacts"} • 30-day
+                access per unlock
+              </p>
             </div>
             <div className="text-right">
               <p className="font-display text-2xl font-bold text-[#C81E5A]">
                 ₹{order.plan.priceInr}
               </p>
-              <p className="text-[11px] text-[#76808F]">INR</p>
+              <p className="text-[11px] text-[#76808F]">Total Payable</p>
             </div>
           </div>
 
           <div className="mt-5">
             <p className="mb-2 text-xs font-semibold tracking-wider text-[#76808F] uppercase">
-              Test Payment Method
+              Select Payment Method
             </p>
             <div className="grid grid-cols-2 gap-2.5">
               <button
@@ -252,7 +258,7 @@ function TestRazorpayModal({
                 }`}
               >
                 <Smartphone className="h-4 w-4" />
-                UPI (Test)
+                UPI
               </button>
               <button
                 type="button"
@@ -264,37 +270,26 @@ function TestRazorpayModal({
                 }`}
               >
                 <CreditCard className="h-4 w-4" />
-                Card (Test)
+                Card
               </button>
             </div>
           </div>
 
-          <p className="mt-4 rounded-lg border border-[#E5DFD2] bg-[#FAF8F4] p-3 text-xs leading-relaxed text-[#4A5565]">
-            Running in local Razorpay Test Simulator. Configure{" "}
-            <code className="font-mono text-[#0E2A47]">
-              NEXT_PUBLIC_RAZORPAY_KEY_ID
-            </code>{" "}
-            &amp;{" "}
-            <code className="font-mono text-[#0E2A47]">RAZORPAY_KEY_SECRET</code>{" "}
-            in <code className="font-mono">.env.local</code> for live Razorpay
-            Test Checkout.
-          </p>
-
           <button
             type="button"
             disabled={submitting}
-            onClick={handleConfirmTestPayment}
-            className="mt-5 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#2F7D32] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#256628] disabled:opacity-60"
+            onClick={handleConfirmPayment}
+            className="mt-6 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#2F7D32] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#256628] disabled:opacity-60"
           >
             <CheckCircle2 className="h-4 w-4" />
             {submitting
-              ? "Verifying Payment..."
-              : `Confirm Test Payment • ₹${order.plan.priceInr}`}
+              ? "Confirming Payment..."
+              : `Pay ₹${order.plan.priceInr}`}
           </button>
 
           <div className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-[#76808F]">
             <Lock className="h-3.5 w-3.5" />
-            <span>Secured by Razorpay</span>
+            <span>Encrypted Online Checkout</span>
             <ShieldCheck className="ml-1 h-3.5 w-3.5 text-[#2F7D32]" />
           </div>
         </div>

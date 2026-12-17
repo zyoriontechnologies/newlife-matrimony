@@ -143,7 +143,7 @@ export default function BrowsePage() {
             {targetLabel}
           </p>
           <h1 className="font-display mt-1 text-3xl font-semibold text-[#0E2A47] sm:text-4xl">
-            Browse Matches
+            Discover Profiles
           </h1>
         </div>
 
@@ -198,7 +198,7 @@ export default function BrowsePage() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name, education, occupation..."
+              placeholder="Refine your search: name, education, occupation..."
               className="min-h-[42px] w-full rounded-lg border border-[#E5DFD2] bg-white py-2 pr-3.5 pl-10 text-sm text-[#141E28] outline-none transition-colors focus:border-[#0E2A47] focus:ring-2 focus:ring-[#0E2A47]/10"
             />
           </div>

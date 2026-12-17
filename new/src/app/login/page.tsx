@@ -113,7 +113,7 @@ export default function LoginPage() {
 
         <div className="mt-6 border-t border-[#E5DFD2] pt-5">
           <p className="text-[11px] font-semibold tracking-wider text-[#76808F] uppercase">
-            Local Demo Accounts (Password: Demo@123)
+            Sample Member Access (Password: Demo@123)
           </p>
           <div className="mt-2.5 grid grid-cols-2 gap-2.5">
             <button
@@ -139,7 +139,7 @@ export default function LoginPage() {
             href="/register"
             className="font-semibold text-[#C81E5A] hover:underline"
           >
-            Register Free
+            Create Free Profile
           </Link>
         </p>
       </div>

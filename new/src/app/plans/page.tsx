@@ -46,7 +46,7 @@ export default function PlansPage() {
       planCode: code,
       onSuccess: () => {
         setSuccess(
-          `${PLANS[code].name} Plan activated! Your contact credits are ready to use.`
+          `${PLANS[code].name} Contact Credits added to your account.`
         );
         loadAccount();
         router.refresh();
@@ -63,16 +63,16 @@ export default function PlansPage() {
 
       <div className="border-b border-[#E5DFD2] pb-6">
         <p className="text-xs font-semibold tracking-[0.2em] text-[#B5944B] uppercase">
-          Razorpay Secured Plans
+          Secure Online Payments
         </p>
         <h1 className="font-display mt-1.5 text-3xl font-semibold text-[#0E2A47] sm:text-4xl">
-          Membership Plans
+          Straightforward. Transparent Pricing.
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-[#4A5565]">
-          Registration is free. Purchase a contact pack or unlock individual
-          profiles for ₹20. Every unlocked contact stays visible for{" "}
-          <strong className="text-[#0E2A47]">30 days</strong> before hiding
-          again.
+          Profile registration is free. Choose Silver Contact Access at ₹20 per
+          profile contact unlock, or select a Contact Credits pack. Each
+          unlocked profile&apos;s contact details remain accessible for{" "}
+          <strong className="text-[#0E2A47]">30 days</strong>.
         </p>
       </div>
 
@@ -95,7 +95,7 @@ export default function PlansPage() {
                           } left)`
                       )
                       .join(" • ")}`
-                  : "No active credit packs — buy a pack below or unlock per profile (₹20)."}
+                  : "No active credit packs — purchase a pack below or use Silver Contact Access (₹20 per profile)."}
               </p>
             </div>
           </div>
@@ -103,7 +103,7 @@ export default function PlansPage() {
             href="/browse"
             className="rounded-lg bg-[#0E2A47] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#C81E5A]"
           >
-            Browse Matches
+            Discover Profiles
           </Link>
         </div>
       )}
@@ -154,7 +154,7 @@ export default function PlansPage() {
                 </span>
                 <p className="mt-1.5 text-xs font-medium text-[#2F7D32]">
                   {plan.planValidityMonths
-                    ? `Valid for ${plan.planValidityMonths} Months`
+                    ? `Credits valid for ${plan.planValidityMonths} Months`
                     : "Pay Per Profile (₹20)"}
                 </p>
               </div>
@@ -180,8 +180,8 @@ export default function PlansPage() {
                   }`}
                 >
                   {plan.code === "silver"
-                    ? "Browse & Unlock (₹20)"
-                    : `Choose ${plan.name} • ₹${plan.priceInr}`}
+                    ? "Discover Profiles • ₹20 / Unlock"
+                    : `Select ${plan.name} • ₹${plan.priceInr}`}
                 </button>
               </div>
             </div>

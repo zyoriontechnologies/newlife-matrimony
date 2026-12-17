@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, ImagePlus, UserPlus } from "lucide-react";
+import { AlertCircle, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -33,10 +33,8 @@ export default function RegisterPage() {
     phone: "",
     whatsapp: "",
     password: "",
-    photo_url: "",
   });
 
-  const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -44,35 +42,13 @@ export default function RegisterPage() {
   const minAge = MIN_AGE_BY_GENDER[form.gender];
   const ageInvalid = currentAge !== null && currentAge < minAge;
 
-  async function handlePhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    setError("");
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Photo upload failed.");
-      } else {
-        setForm((prev) => ({ ...prev, photo_url: data.url }));
-      }
-    } catch {
-      setError("Failed to upload photo.");
-    } finally {
-      setUploading(false);
-    }
-  }
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
 
     if (ageInvalid) {
       setError(
-        `Minimum age requirement is ${minAge} years for ${form.gender} profiles.`
+        `Minimum marriage age requirement is ${minAge} years for ${form.gender} profiles.`
       );
       return;
     }
@@ -108,14 +84,14 @@ export default function RegisterPage() {
       <div className="animate-fade-up rounded-xl border border-[#E5DFD2] bg-white p-6 sm:p-10">
         <div className="border-b border-[#E5DFD2] pb-6">
           <p className="text-xs font-semibold tracking-[0.2em] text-[#2F7D32] uppercase">
-            100% Free Registration
+            100% Free Profile Registration
           </p>
           <h1 className="font-display mt-1.5 text-3xl font-semibold text-[#0E2A47] sm:text-4xl">
-            Create Your Profile
+            Create Free Profile
           </h1>
           <p className="mt-1.5 text-sm text-[#4A5565]">
-            Eligibility: 21+ years for Male, 18+ years for Female. Your Email,
-            Phone &amp; WhatsApp remain private until unlocked.
+            Minimum marriage age: 21+ Men / 18+ Women. Your Email, Phone &amp;
+            WhatsApp remain private until unlocked.
           </p>
         </div>
 
@@ -129,39 +105,10 @@ export default function RegisterPage() {
         <form onSubmit={handleSubmit} className="mt-8 space-y-8">
           {/* Section 01 */}
           <section className="space-y-5">
-            <div className="flex items-center justify-between border-b border-[#E5DFD2] pb-2">
+            <div className="border-b border-[#E5DFD2] pb-2">
               <h2 className="text-xs font-semibold tracking-[0.15em] text-[#0E2A47] uppercase">
                 01. Personal &amp; Regional Details
               </h2>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E5DFD2] bg-[#FAF8F4]">
-                {form.photo_url ? (
-                  <img
-                    src={form.photo_url}
-                    alt="Profile preview"
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <ImagePlus className="h-6 w-6 text-[#76808F]" />
-                )}
-              </div>
-              <div>
-                <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-lg border border-[#E5DFD2] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0E2A47] transition-colors hover:border-[#0E2A47]">
-                  <ImagePlus className="h-3.5 w-3.5 text-[#C81E5A]" />
-                  {uploading ? "Uploading..." : "Upload Profile Photo (Optional)"}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handlePhotoUpload}
-                    className="hidden"
-                  />
-                </label>
-                <p className="mt-1 text-[11px] text-[#76808F]">
-                  JPG, PNG or WebP up to 5 MB.
-                </p>
-              </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -257,7 +204,7 @@ export default function RegisterPage() {
 
               <div>
                 <label className={labelClass}>
-                  Caste <span className="text-[#C81E5A]">*</span>
+                  Community / Caste <span className="text-[#C81E5A]">*</span>
                 </label>
                 <input
                   type="text"
@@ -327,7 +274,7 @@ export default function RegisterPage() {
                 onChange={(e) =>
                   setForm((p) => ({ ...p, description: e.target.value }))
                 }
-                placeholder="Write a brief introduction about yourself, family background, and partner preferences..."
+                placeholder="Share a brief introduction about yourself, family background, and partner preferences..."
                 className="w-full rounded-lg border border-[#E5DFD2] bg-white px-3.5 py-2.5 text-sm text-[#141E28] outline-none transition-colors focus:border-[#0E2A47] focus:ring-2 focus:ring-[#0E2A47]/10"
               />
             </div>
@@ -337,14 +284,14 @@ export default function RegisterPage() {
           <section className="space-y-5">
             <div className="border-b border-[#E5DFD2] pb-2">
               <h2 className="text-xs font-semibold tracking-[0.15em] text-[#0E2A47] uppercase">
-                03. Login &amp; Contact Details
+                03. Login &amp; Direct Contact Details
               </h2>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className={labelClass}>
-                  Email ID <span className="text-[#C81E5A]">*</span>
+                  Email Address <span className="text-[#C81E5A]">*</span>
                 </label>
                 <input
                   type="email"
@@ -412,11 +359,11 @@ export default function RegisterPage() {
           <div className="border-t border-[#E5DFD2] pt-6">
             <button
               type="submit"
-              disabled={submitting || uploading}
+              disabled={submitting}
               className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#0E2A47] py-3 text-sm font-semibold text-white transition-colors hover:bg-[#C81E5A] disabled:opacity-60"
             >
               <UserPlus className="h-4 w-4" />
-              {submitting ? "Creating Profile..." : "Complete Free Registration"}
+              {submitting ? "Creating Profile..." : "Create Free Profile"}
             </button>
 
             <p className="mt-4 text-center text-xs text-[#4A5565]">
