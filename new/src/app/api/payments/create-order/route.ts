@@ -2,8 +2,9 @@ import crypto from "crypto";
 import { NextResponse } from "next/server";
 import Razorpay from "razorpay";
 import { getSession } from "@/lib/auth";
-import { PLANS, type PlanCode } from "@/lib/constants";
+import type { PlanCode } from "@/lib/constants";
 import { findProfileById } from "@/lib/db";
+import { getMembershipPlanByCode } from "@/lib/plans-service";
 
 export async function POST(request: Request) {
   const session = await getSession();
@@ -17,15 +18,18 @@ export async function POST(request: Request) {
       targetProfileId?: string;
     };
 
-    const plan = PLANS[planCode];
-    if (!plan) {
-      return NextResponse.json({ error: "Invalid plan selected." }, { status: 400 });
+    const plan = await getMembershipPlanByCode(planCode);
+    if (!plan || !plan.isActive) {
+      return NextResponse.json(
+        { error: "Selected plan is unavailable." },
+        { status: 400 }
+      );
     }
 
     if (planCode === "silver") {
       if (!targetProfileId) {
         return NextResponse.json(
-          { error: "Please select a profile to unlock with the Silver plan." },
+          { error: "Target profile is required for Silver Contact Access." },
           { status: 400 }
         );
       }
@@ -69,7 +73,6 @@ export async function POST(request: Request) {
       });
     }
 
-    // Local Test Mode fallback when Razorpay keys are not yet configured
     const simulatedOrderId = `order_test_${crypto.randomBytes(6).toString("hex")}`;
     return NextResponse.json({
       testMode: true,

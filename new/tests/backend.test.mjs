@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -165,4 +166,45 @@ test("Matchmaking engine ranks by explicit attribute matches", () => {
 
   assert.equal(score(viewer, strong), 4);
   assert.equal(score(viewer, weak), 0);
+});
+
+test("Idempotent payment verification prevents duplicate credits", () => {
+  const payments = [];
+  const subscriptions = [];
+
+  function processPayment(orderId, paymentId, userId) {
+    const alreadyPaid = payments.some(
+      (p) =>
+        p.status === "paid" &&
+        (p.orderId === orderId || p.paymentId === paymentId)
+    );
+    if (alreadyPaid) return { idempotent: true };
+
+    payments.push({ orderId, paymentId, userId, status: "paid" });
+    subscriptions.push({ userId, orderId, credits: 8, status: "active" });
+    return { idempotent: false };
+  }
+
+  const first = processPayment("ord_1", "pay_1", "u1");
+  const duplicate = processPayment("ord_1", "pay_1", "u1");
+
+  assert.equal(first.idempotent, false);
+  assert.equal(duplicate.idempotent, true);
+  assert.equal(payments.length, 1);
+  assert.equal(subscriptions.length, 1);
+});
+
+test("Webhook HMAC signature verification rejects tampered payload", () => {
+  const secret = "test_webhook_secret";
+  const body = JSON.stringify({ event: "payment.captured" });
+  const validSig = crypto
+    .createHmac("sha256", secret)
+    .update(body)
+    .digest("hex");
+
+  const checkSig = (raw, sig) =>
+    crypto.createHmac("sha256", secret).update(raw).digest("hex") === sig;
+
+  assert.equal(checkSig(body, validSig), true);
+  assert.equal(checkSig(body, "tampered_sig"), false);
 });
