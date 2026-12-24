@@ -56,8 +56,8 @@ export default function AdminDashboardPage() {
         <div className="h-64 animate-pulse rounded-xl border border-[#E5DFD2] bg-white" />
       ) : (
         <div className="space-y-8">
-          {/* Live Metrics */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Live Metrics (2x2 on mobile, 4-col on desktop) */}
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <div className="rounded-xl border border-[#E5DFD2] bg-white p-5">
               <p className="text-[11px] font-semibold tracking-wider text-[#76808F] uppercase">
                 Customer Capacity

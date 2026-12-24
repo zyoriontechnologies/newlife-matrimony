@@ -73,7 +73,7 @@ export function Navbar() {
   }
 
   const navLinkClass = (href: string) =>
-    `relative py-5 text-sm font-medium transition-colors ${
+    `relative py-3.5 text-xs font-semibold transition-colors ${
       pathname === href
         ? "text-[#1E5B46] after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[2px] after:bg-[#B5944B]"
         : "text-[#4A5565] hover:text-[#1E5B46]"
@@ -87,24 +87,19 @@ export function Navbar() {
           : "border-b border-[#E5DFD2]/70 bg-[#FAF8F4]"
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-12 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
-          href="/"
-          className="flex items-center gap-3 transition-opacity hover:opacity-90"
+          href={user ? "/dashboard" : "/"}
+          className="flex items-center gap-2.5 transition-opacity hover:opacity-90"
         >
           <img
             src="/logo.jpg"
             alt="NewLife Matrimony"
-            className="h-9 w-9 rounded-md border border-[#E5DFD2] bg-white object-contain p-0.5"
+            className="h-7 w-7 rounded border border-[#E5DFD2] bg-white object-contain p-0.5"
           />
-          <div className="flex flex-col leading-none">
-            <span className="font-display text-xl font-semibold tracking-tight text-[#1E5B46]">
-              New<span className="text-[#B5944B]">Life</span> Matrimony
-            </span>
-            <span className="mt-0.5 text-[10px] font-medium tracking-[0.16em] text-[#76808F] uppercase">
-              Direct. Respectful. Transparent.
-            </span>
-          </div>
+          <span className="font-display text-lg font-semibold tracking-tight text-[#1E5B46]">
+            New<span className="text-[#B5944B]">Life</span> Matrimony
+          </span>
         </Link>
 
         <nav className="hidden items-center gap-6 lg:flex">

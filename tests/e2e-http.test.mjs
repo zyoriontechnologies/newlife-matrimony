@@ -193,6 +193,42 @@ test("Full E2E HTTP Suite: Public pages, Customer Journey, Privacy & Admin Guard
   const matchData = await matchRes.json();
   assert.ok(Array.isArray(matchData.matches));
 
+  // 9b. Messaging requires paid unlock first (403 before unlock, 201 after Silver test payment)
+  const lockedMsgRes = await fetch(`${BASE}/api/messages`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({ receiverId: targetId, body: "Should be blocked" }),
+  });
+  assert.equal(lockedMsgRes.status, 403);
+
+  const silverOrderRes = await fetch(`${BASE}/api/payments/create-order`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({ planCode: "silver", targetProfileId: targetId }),
+  });
+  assert.equal(silverOrderRes.status, 200);
+  const silverOrder = await silverOrderRes.json();
+
+  const silverVerifyRes = await fetch(`${BASE}/api/payments/verify`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({
+      planCode: "silver",
+      targetProfileId: targetId,
+      razorpay_order_id: silverOrder.orderId,
+      razorpay_payment_id: `pay_test_${unique}`,
+      testMode: true,
+    }),
+  });
+  assert.equal(silverVerifyRes.status, 200);
+
+  const unlockedMsgRes = await fetch(`${BASE}/api/messages`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: cookieHeader },
+    body: JSON.stringify({ receiverId: targetId, body: "Hello after unlock" }),
+  });
+  assert.equal(unlockedMsgRes.status, 201);
+
   // 10. Dynamic plans & Data Export (DPDP)
   const plansRes = await fetch(`${BASE}/api/plans`);
   assert.equal(plansRes.status, 200);

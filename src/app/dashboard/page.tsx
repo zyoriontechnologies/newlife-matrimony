@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Bookmark, Heart, MessageSquare, ShieldCheck } from "lucide-react";
+import { ArrowRight, Bookmark, Heart, MessageSquare, ShieldCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -83,8 +83,8 @@ export default function DashboardPage() {
 
   if (loading || !data) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="h-64 animate-pulse rounded-xl border border-[#E5DFD2] bg-white" />
+      <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+        <div className="h-52 animate-pulse rounded-xl border border-[#E5DFD2] bg-white" />
       </div>
     );
   }
@@ -99,18 +99,18 @@ export default function DashboardPage() {
   const completionPct = Math.round((completedFields / 5) * 100);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-[#E5DFD2] pb-6 sm:flex-row sm:items-end">
+    <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+      {/* Compact Header */}
+      <div className="flex flex-col justify-between gap-3 border-b border-[#E5DFD2] pb-4 sm:flex-row sm:items-center">
         <div>
-          <p className="text-xs font-semibold tracking-[0.2em] text-[#B5944B] uppercase">
-            Member Dashboard
-          </p>
-          <h1 className="font-display mt-1 text-3xl font-semibold text-[#1E5B46] sm:text-4xl">
+          <h1 className="font-display text-2xl font-semibold text-[#1E5B46] sm:text-3xl">
             Welcome, {data.user.full_name}
           </h1>
+          <p className="text-xs text-[#4A5565]">
+            Profile Completion: <strong className="text-[#1E5B46]">{completionPct}%</strong>
+          </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <StatusBadge
             tone={
               data.user.approval_status === "approved" ? "emerald" : "gold"
@@ -125,91 +125,75 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Overview Strip */}
-      <div className="mt-6 overflow-hidden rounded-xl border border-[#E5DFD2] bg-white">
-        <div className="grid divide-y divide-[#E5DFD2] sm:grid-cols-2 lg:grid-cols-5 lg:divide-x lg:divide-y-0">
-          <div className="p-5">
-            <p className="text-[11px] font-semibold tracking-wider text-[#76808F] uppercase">
-              Profile Completion
-            </p>
-            <p className="font-display mt-1 text-3xl font-semibold text-[#1E5B46]">
-              {completionPct}%
-            </p>
-            <Link
-              href="/my-profile"
-              className="mt-1 inline-block text-xs font-medium text-[#B5944B] hover:underline"
-            >
-              Update Profile
-            </Link>
-          </div>
+      {/* 2x2 Grid on Mobile/Tablet, 4-Column on Desktop */}
+      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Link
+          href="/plans"
+          className="rounded-xl border border-[#E5DFD2] bg-white p-4 transition-colors hover:border-[#1E5B46]"
+        >
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#76808F] uppercase">
+            <Sparkles className="h-3.5 w-3.5 text-[#1E5B46]" />
+            Credits
+          </p>
+          <p className="font-display mt-1 text-2xl font-semibold text-[#1E5B46] sm:text-3xl">
+            {data.remainingCredits}
+          </p>
+          <span className="text-[11px] font-medium text-[#B5944B]">
+            Manage Plans
+          </span>
+        </Link>
 
-          <div className="p-5">
-            <p className="text-[11px] font-semibold tracking-wider text-[#76808F] uppercase">
-              Contact Credits
-            </p>
-            <p className="font-display mt-1 text-3xl font-semibold text-[#1E5B46]">
-              {data.remainingCredits}
-            </p>
-            <Link
-              href="/plans"
-              className="mt-1 inline-block text-xs font-medium text-[#B5944B] hover:underline"
-            >
-              Manage Plans
-            </Link>
-          </div>
+        <Link
+          href="/interests"
+          className="rounded-xl border border-[#E5DFD2] bg-white p-4 transition-colors hover:border-[#1E5B46]"
+        >
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#76808F] uppercase">
+            <Heart className="h-3.5 w-3.5 text-[#B5944B]" />
+            Interests
+          </p>
+          <p className="font-display mt-1 text-2xl font-semibold text-[#1E5B46] sm:text-3xl">
+            {data.interestsReceived} / {data.interestsSent}
+          </p>
+          <span className="text-[11px] text-[#4A5565]">
+            Received / Sent
+          </span>
+        </Link>
 
-          <Link
-            href="/interests"
-            className="p-5 transition-colors hover:bg-[#FAF8F4]"
-          >
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#76808F] uppercase">
-              <Heart className="h-3.5 w-3.5 text-[#B5944B]" />
-              Interests
-            </p>
-            <p className="font-display mt-1 text-3xl font-semibold text-[#1E5B46]">
-              {data.interestsReceived} / {data.interestsSent}
-            </p>
-            <span className="mt-1 inline-block text-xs text-[#4A5565]">
-              Received / Sent
-            </span>
-          </Link>
+        <Link
+          href="/shortlists"
+          className="rounded-xl border border-[#E5DFD2] bg-white p-4 transition-colors hover:border-[#1E5B46]"
+        >
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#76808F] uppercase">
+            <Bookmark className="h-3.5 w-3.5 text-[#1E5B46]" />
+            Shortlisted
+          </p>
+          <p className="font-display mt-1 text-2xl font-semibold text-[#1E5B46] sm:text-3xl">
+            {data.shortlistsCount}
+          </p>
+          <span className="text-[11px] text-[#4A5565]">
+            Saved Profiles
+          </span>
+        </Link>
 
-          <Link
-            href="/shortlists"
-            className="p-5 transition-colors hover:bg-[#FAF8F4]"
-          >
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#76808F] uppercase">
-              <Bookmark className="h-3.5 w-3.5 text-[#1E5B46]" />
-              Shortlisted
-            </p>
-            <p className="font-display mt-1 text-3xl font-semibold text-[#1E5B46]">
-              {data.shortlistsCount}
-            </p>
-            <span className="mt-1 inline-block text-xs text-[#4A5565]">
-              Saved Profiles
-            </span>
-          </Link>
-
-          <Link
-            href="/messages"
-            className="p-5 transition-colors hover:bg-[#FAF8F4]"
-          >
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#76808F] uppercase">
-              <MessageSquare className="h-3.5 w-3.5 text-[#1E5B46]" />
-              Conversations
-            </p>
-            <p className="font-display mt-1 text-3xl font-semibold text-[#1E5B46]">
-              {data.conversationsCount}
-            </p>
-            <span className="mt-1 inline-block text-xs text-[#4A5565]">
-              Active Threads
-            </span>
-          </Link>
-        </div>
+        <Link
+          href="/messages"
+          className="rounded-xl border border-[#E5DFD2] bg-white p-4 transition-colors hover:border-[#1E5B46]"
+        >
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#76808F] uppercase">
+            <MessageSquare className="h-3.5 w-3.5 text-[#1E5B46]" />
+            Messages
+          </p>
+          <p className="font-display mt-1 text-2xl font-semibold text-[#1E5B46] sm:text-3xl">
+            {data.conversationsCount}
+          </p>
+          <span className="text-[11px] text-[#4A5565]">
+            Active Threads
+          </span>
+        </Link>
       </div>
 
       {/* Matching Profiles */}
-      <section className="mt-10">
+      <section className="mt-6">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-2xl font-semibold text-[#1E5B46]">
             Relevant Matches
@@ -223,7 +207,7 @@ export default function DashboardPage() {
           </Link>
         </div>
 
-        <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {data.matches.map((profile) => (
             <ProfileCard key={profile.id} profile={profile} />
           ))}

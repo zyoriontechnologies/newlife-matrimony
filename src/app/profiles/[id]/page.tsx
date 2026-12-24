@@ -155,6 +155,12 @@ export default function ProfileDetailPage() {
 
   async function handleQuickMessage() {
     if (!profile) return;
+    if (!profile.is_unlocked) {
+      setError(
+        "Please unlock this profile's contact details (Silver ₹20 or Credit Pack) to message them."
+      );
+      return;
+    }
     const res = await fetch("/api/messages", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -165,6 +171,9 @@ export default function ProfileDetailPage() {
     });
     if (res.ok) {
       router.push("/messages");
+    } else {
+      const data = await res.json();
+      setError(data.error || "Could not start conversation.");
     }
   }
 
@@ -301,10 +310,24 @@ export default function ProfileDetailPage() {
               <button
                 type="button"
                 onClick={handleQuickMessage}
-                className="col-span-2 inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-[#E5DFD2] bg-[#FAF8F4] px-3 text-xs font-semibold text-[#1E5B46] hover:border-[#1E5B46]"
+                disabled={!profile.is_unlocked}
+                className={`col-span-2 inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
+                  profile.is_unlocked
+                    ? "border-[#1E5B46] bg-[#1E5B46] text-white hover:bg-[#164434]"
+                    : "cursor-not-allowed border-[#E5DFD2] bg-[#FAF8F4] text-[#76808F]"
+                }`}
               >
-                <Send className="h-3.5 w-3.5" />
-                Message Member
+                {profile.is_unlocked ? (
+                  <>
+                    <Send className="h-3.5 w-3.5" />
+                    Message Member
+                  </>
+                ) : (
+                  <>
+                    <Lock className="h-3.5 w-3.5" />
+                    Unlock Contact to Message
+                  </>
+                )}
               </button>
             </div>
           </div>
