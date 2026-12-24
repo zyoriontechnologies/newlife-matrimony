@@ -7,12 +7,14 @@
   --bg-subtle: #f3efe6;
   --bg-muted: #ebe5d8;
 
-  /* Brand Identity — NewLife Matrimony */
-  --brand-navy: #0e2a47;
-  --brand-navy-deep: #091d33;
-  --brand-rose: #c81e5a;
-  --brand-rose-hover: #a71549;
-  --brand-green: #2f7d32;
+  /* Brand Identity — Emerald, Ivory, White & Subtle Gold */
+  --brand-emerald: #1e5b46;
+  --brand-emerald-deep: #164434;
+  --brand-navy: #1e5b46;
+  --brand-navy-deep: #164434;
+  --brand-rose: #b5944b;
+  --brand-rose-hover: #967736;
+  --brand-green: #1e5b46;
   --brand-gold: #b5944b;
   --brand-gold-soft: #f5efd9;
 
@@ -27,6 +29,8 @@
 @theme inline {
   --color-background: var(--bg-canvas);
   --color-foreground: var(--text-primary);
+  --color-emerald: var(--brand-emerald);
+  --color-emerald-deep: var(--brand-emerald-deep);
   --color-navy: var(--brand-navy);
   --color-rose: var(--brand-rose);
   --color-leaf: var(--brand-green);
@@ -56,7 +60,7 @@ body {
 
 /* Accessible Keyboard Focus */
 :focus-visible {
-  outline: 2px solid var(--brand-rose);
+  outline: 2px solid var(--brand-emerald);
   outline-offset: 2px;
 }
 
@@ -76,7 +80,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #0e2a47;
+  background: #1e5b46;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -93,7 +97,7 @@ body {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #c81e5a;
+  background: #1e5b46;
 }
 
 /* Refined Motion System */
