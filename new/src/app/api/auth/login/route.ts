@@ -5,8 +5,18 @@ import {
   verifyPassword,
 } from "@/lib/auth";
 import { findProfileByIdentifier } from "@/lib/db";
+import { checkRateLimit, getClientIp } from "@/lib/security";
 
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
+  const rl = checkRateLimit(`login:${ip}`, 20, 15 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many login attempts. Please try again later." },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+    );
+  }
+
   try {
     const { identifier, password } = await request.json();
 

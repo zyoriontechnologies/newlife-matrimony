@@ -34,6 +34,7 @@ export const MIN_AGE_BY_GENDER: Record<Gender, number> = {
 };
 
 export const CONTACT_UNLOCK_DAYS = 30;
+export const MAX_CUSTOMER_ACCOUNTS = 100;
 
 export type PlanCode = "silver" | "gold" | "diamond" | "platinum";
 

@@ -5,6 +5,7 @@ import os from "os";
 import path from "path";
 import {
   CONTACT_UNLOCK_DAYS,
+  MAX_CUSTOMER_ACCOUNTS,
   PLANS,
   calculateAge,
   normalizePhone,
@@ -39,7 +40,7 @@ export function isSupabaseConfigured(): boolean {
   );
 }
 
-function getSupabaseAdmin(): SupabaseClient {
+export function getSupabaseAdmin(): SupabaseClient {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
@@ -47,7 +48,7 @@ function getSupabaseAdmin(): SupabaseClient {
   );
 }
 
-function ensureLocalDb(): LocalDbShape {
+export function ensureLocalDb(): LocalDbShape & Record<string, unknown> {
   const dir = path.dirname(LOCAL_DB_PATH);
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
@@ -60,14 +61,47 @@ function ensureLocalDb(): LocalDbShape {
       payments: [],
     };
     fs.writeFileSync(LOCAL_DB_PATH, JSON.stringify(initial, null, 2), "utf-8");
-    return initial;
+    return initial as LocalDbShape & Record<string, unknown>;
   }
   const raw = fs.readFileSync(LOCAL_DB_PATH, "utf-8");
-  return JSON.parse(raw) as LocalDbShape;
+  return JSON.parse(raw) as LocalDbShape & Record<string, unknown>;
 }
 
-function saveLocalDb(data: LocalDbShape): void {
+export function saveLocalDb(data: LocalDbShape & Record<string, unknown>): void {
   fs.writeFileSync(LOCAL_DB_PATH, JSON.stringify(data, null, 2), "utf-8");
+}
+
+export async function getCustomerCapacityStats(): Promise<{
+  current: number;
+  max: number;
+  remaining: number;
+  isFull: boolean;
+}> {
+  if (isSupabaseConfigured()) {
+    const sb = getSupabaseAdmin();
+    const { count, error } = await sb
+      .from("profiles")
+      .select("id", { count: "exact", head: true })
+      .is("deleted_at", null);
+    if (error) throw new Error(error.message);
+    const current = count || 0;
+    return {
+      current,
+      max: MAX_CUSTOMER_ACCOUNTS,
+      remaining: Math.max(0, MAX_CUSTOMER_ACCOUNTS - current),
+      isFull: current >= MAX_CUSTOMER_ACCOUNTS,
+    };
+  }
+  const db = ensureLocalDb();
+  const current = db.profiles.filter(
+    (p) => !(p as unknown as { deleted_at?: string | null }).deleted_at
+  ).length;
+  return {
+    current,
+    max: MAX_CUSTOMER_ACCOUNTS,
+    remaining: Math.max(0, MAX_CUSTOMER_ACCOUNTS - current),
+    isFull: current >= MAX_CUSTOMER_ACCOUNTS,
+  };
 }
 
 function addDays(date: Date, days: number): Date {
@@ -176,6 +210,12 @@ export async function createProfile(
   const emailLower = input.email.trim().toLowerCase();
 
   if (isSupabaseConfigured()) {
+    const capacity = await getCustomerCapacityStats();
+    if (capacity.isFull) {
+      throw new Error(
+        "CUSTOMER_CAPACITY_REACHED: Maximum limit of 100 registered customer accounts has been reached."
+      );
+    }
     const sb = getSupabaseAdmin();
     const { data, error } = await sb
       .from("profiles")
@@ -194,6 +234,14 @@ export async function createProfile(
   }
 
   const db = ensureLocalDb();
+  const activeCustomers = db.profiles.filter(
+    (p) => !(p as unknown as { deleted_at?: string | null }).deleted_at
+  ).length;
+  if (activeCustomers >= MAX_CUSTOMER_ACCOUNTS) {
+    throw new Error(
+      "CUSTOMER_CAPACITY_REACHED: Maximum limit of 100 registered customer accounts has been reached."
+    );
+  }
   const exists = db.profiles.some(
     (p) =>
       p.email.toLowerCase() === emailLower ||

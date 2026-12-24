@@ -138,6 +138,7 @@ export async function POST(request: Request) {
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Registration failed.";
-    return NextResponse.json({ error: message }, { status: 400 });
+    const status = message.includes("CUSTOMER_CAPACITY_REACHED") ? 409 : 400;
+    return NextResponse.json({ error: message }, { status });
   }
 }
