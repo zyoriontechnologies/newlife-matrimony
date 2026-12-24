@@ -12,55 +12,68 @@ export function Footer() {
                 alt="NewLife Matrimony"
                 className="h-8 w-8 rounded border border-[#E5DFD2] bg-white object-contain p-0.5"
               />
-              <span className="font-display text-lg font-semibold text-[#0E2A47]">
-                New<span className="text-[#C81E5A]">Life</span> Matrimony
+              <span className="font-display text-lg font-semibold text-[#1E5B46]">
+                New<span className="text-[#B5944B]">Life</span> Matrimony
               </span>
             </div>
             <p className="mt-3 max-w-md text-xs leading-relaxed text-[#4A5565]">
               Direct. Respectful. Transparent. A focused matrimonial service
-              for South and North India—no likes, no endless swiping, and no
-              internal chat.
+              serving individuals and families across South and North India.
             </p>
           </div>
 
           <div>
-            <p className="text-xs font-semibold tracking-wider text-[#0E2A47] uppercase">
+            <p className="text-xs font-semibold tracking-wider text-[#1E5B46] uppercase">
               Platform
             </p>
             <ul className="mt-3 space-y-2 text-xs text-[#4A5565]">
               <li>
-                <Link href="/register" className="hover:text-[#C81E5A]">
-                  Create Free Profile
+                <Link href="/about" className="hover:text-[#1E5B46]">
+                  About Us
                 </Link>
               </li>
               <li>
-                <Link href="/login" className="hover:text-[#C81E5A]">
-                  Member Sign In
+                <Link href="/how-it-works" className="hover:text-[#1E5B46]">
+                  How It Works
                 </Link>
               </li>
               <li>
-                <Link href="/plans" className="hover:text-[#C81E5A]">
-                  Pricing &amp; Contact Packs
+                <Link href="/plans" className="hover:text-[#1E5B46]">
+                  Membership Plans
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:text-[#1E5B46]">
+                  Contact
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <p className="text-xs font-semibold tracking-wider text-[#0E2A47] uppercase">
-              Standards
+            <p className="text-xs font-semibold tracking-wider text-[#1E5B46] uppercase">
+              Policies &amp; Access
             </p>
             <ul className="mt-3 space-y-2 text-xs text-[#4A5565]">
+              <li>
+                <Link href="/privacy-policy" className="hover:text-[#1E5B46]">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="hover:text-[#1E5B46]">
+                  Terms and Conditions
+                </Link>
+              </li>
               <li>21+ Men / 18+ Women Eligibility</li>
               <li>30-Day Contact Access per Unlock</li>
-              <li>Secure Online Payments</li>
             </ul>
           </div>
         </div>
 
         <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-[#E5DFD2] pt-6 text-[11px] text-[#76808F] sm:flex-row sm:items-center">
           <span>NewLife Matrimony • South &amp; North India</span>
-          <span>Direct Contact via Email, Phone &amp; WhatsApp</span>
+          <span>Secure Online Payments • Private Identity Verification</span>
         </div>
       </div>
     </footer>

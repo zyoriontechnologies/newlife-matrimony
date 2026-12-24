@@ -37,6 +37,14 @@ export async function POST(request: Request) {
       occupation,
       description,
       photo_url,
+      height,
+      mother_tongue,
+      income,
+      location,
+      employment_type,
+      family_details,
+      partner_preferences,
+      photos,
     } = body;
 
     if (
@@ -108,6 +116,14 @@ export async function POST(request: Request) {
       occupation: String(occupation).trim(),
       description: String(description || "").trim(),
       photo_url: String(photo_url || "").trim(),
+      ...(height ? { height: String(height).trim() } : {}),
+      ...(mother_tongue ? { mother_tongue: String(mother_tongue).trim() } : {}),
+      ...(income ? { income: String(income).trim() } : {}),
+      ...(location ? { location: String(location).trim() } : {}),
+      ...(employment_type ? { employment_type: String(employment_type).trim() } : {}),
+      ...(family_details ? { family_details } : {}),
+      ...(partner_preferences ? { partner_preferences } : {}),
+      ...(Array.isArray(photos) ? { photos: photos.slice(0, 5) } : {}),
     });
 
     const token = await signSessionToken({

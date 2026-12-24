@@ -151,6 +151,10 @@ export default function MyProfilePage() {
 
             <dl className="mt-4 divide-y divide-[#E5DFD2] text-xs">
               <div className="flex justify-between py-2.5">
+                <dt className="text-[#76808F]">Approval Status</dt>
+                <dd className="font-semibold text-[#1E5B46]">Pending / Active</dd>
+              </div>
+              <div className="flex justify-between py-2.5">
                 <dt className="text-[#76808F]">Contact Credits</dt>
                 <dd className="font-semibold text-[#2F7D32]">{credits}</dd>
               </div>

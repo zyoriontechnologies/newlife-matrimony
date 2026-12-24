@@ -13,6 +13,9 @@ import {
   MapPin,
   MessageCircle,
   Phone,
+  Bookmark,
+  Heart,
+  Send,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -38,6 +41,8 @@ export default function ProfileDetailPage() {
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [shortlisted, setShortlisted] = useState(false);
+  const [interestSent, setInterestSent] = useState(false);
 
   const loadProfile = useCallback(async () => {
     setLoading(true);
@@ -115,6 +120,52 @@ export default function ProfileDetailPage() {
     navigator.clipboard.writeText(value);
     setCopiedField(field);
     setTimeout(() => setCopiedField(null), 1800);
+  }
+
+  async function handleToggleShortlist() {
+    if (!profile) return;
+    const res = await fetch("/api/shortlists", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ targetProfileId: profile.id }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setShortlisted(Boolean(data.shortlisted));
+      setSuccessMsg(
+        data.shortlisted
+          ? "Profile added to your shortlist."
+          : "Profile removed from your shortlist."
+      );
+    }
+  }
+
+  async function handleSendInterest() {
+    if (!profile) return;
+    const res = await fetch("/api/interests", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ receiverId: profile.id }),
+    });
+    if (res.ok) {
+      setInterestSent(true);
+      setSuccessMsg("Interest sent successfully.");
+    }
+  }
+
+  async function handleQuickMessage() {
+    if (!profile) return;
+    const res = await fetch("/api/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        receiverId: profile.id,
+        body: "Hello, I would like to connect and learn more about your profile.",
+      }),
+    });
+    if (res.ok) {
+      router.push("/messages");
+    }
   }
 
   if (loading) {
@@ -224,6 +275,38 @@ export default function ProfileDetailPage() {
                 </dd>
               </div>
             </dl>
+
+            <div className="mt-5 grid grid-cols-2 gap-2 border-t border-[#E5DFD2] pt-4">
+              <button
+                type="button"
+                onClick={handleSendInterest}
+                disabled={interestSent}
+                className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg bg-[#1E5B46] px-3 text-xs font-semibold text-white hover:bg-[#164434] disabled:opacity-60"
+              >
+                <Heart className="h-3.5 w-3.5" />
+                {interestSent ? "Interest Sent" : "Send Interest"}
+              </button>
+              <button
+                type="button"
+                onClick={handleToggleShortlist}
+                className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
+                  shortlisted
+                    ? "border-[#B5944B] bg-[#F5EFD9] text-[#8A6D29]"
+                    : "border-[#E5DFD2] bg-white text-[#1E5B46] hover:border-[#1E5B46]"
+                }`}
+              >
+                <Bookmark className="h-3.5 w-3.5" />
+                {shortlisted ? "Shortlisted" : "Shortlist"}
+              </button>
+              <button
+                type="button"
+                onClick={handleQuickMessage}
+                className="col-span-2 inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-[#E5DFD2] bg-[#FAF8F4] px-3 text-xs font-semibold text-[#1E5B46] hover:border-[#1E5B46]"
+              >
+                <Send className="h-3.5 w-3.5" />
+                Message Member
+              </button>
+            </div>
           </div>
         </aside>
 

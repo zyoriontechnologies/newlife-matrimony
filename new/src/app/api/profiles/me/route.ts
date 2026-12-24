@@ -22,7 +22,15 @@ export async function PUT(request: Request) {
       description: body.description,
       whatsapp: body.whatsapp,
       photo_url: body.photo_url,
-    });
+      height: body.height,
+      mother_tongue: body.mother_tongue,
+      income: body.income,
+      location: body.location,
+      employment_type: body.employment_type,
+      family_details: body.family_details,
+      partner_preferences: body.partner_preferences,
+      photos: Array.isArray(body.photos) ? body.photos.slice(0, 5) : undefined,
+    } as Record<string, unknown>);
 
     if (!updated) {
       return NextResponse.json({ error: "Profile not found." }, { status: 404 });
