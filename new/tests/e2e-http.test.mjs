@@ -53,10 +53,16 @@ test("Full E2E HTTP Suite: Public pages, Customer Journey, Privacy & Admin Guard
     assert.equal(res.status, 200, `Expected 200 on ${route}, got ${res.status}`);
   }
 
-  // 2. Security headers present
+  // 2. Security headers & Health endpoint
   const homeRes = await fetch(`${BASE}/`);
   assert.equal(homeRes.headers.get("x-frame-options"), "DENY");
   assert.equal(homeRes.headers.get("x-content-type-options"), "nosniff");
+
+  const healthRes = await fetch(`${BASE}/api/health`);
+  assert.equal(healthRes.status, 200);
+  const healthData = await healthRes.json();
+  assert.equal(healthData.ok, true);
+  assert.equal(healthData.database.connected, true);
 
   // 3. Admin API rejects unauthenticated requests
   const adminUnauth = await fetch(`${BASE}/api/admin/dashboard`);

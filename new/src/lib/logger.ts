@@ -6,8 +6,12 @@ const REDACTED_KEYS = new Set([
   "token",
   "secret",
   "code_hash",
+  "code",
+  "otp",
   "razorpay_signature",
   "authorization",
+  "storage_path",
+  "document_url",
 ]);
 
 function redact(obj: Record<string, unknown>): Record<string, unknown> {
@@ -32,6 +36,9 @@ function writeLog(
   const payload = JSON.stringify({
     ts: new Date().toISOString(),
     level,
+    module: typeof meta.module === "string" ? meta.module : "app",
+    correlationId:
+      typeof meta.correlationId === "string" ? meta.correlationId : undefined,
     event,
     ...redact(meta),
   });
