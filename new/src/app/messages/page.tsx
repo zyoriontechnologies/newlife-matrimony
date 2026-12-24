@@ -17,6 +17,7 @@ interface Message {
   id: string;
   sender_id: string;
   body: string;
+  read_at: string | null;
   created_at: string;
 }
 
@@ -150,7 +151,24 @@ export default function MessagesPage() {
                       : "bg-[#FAF8F4] text-[#141E28]"
                   }`}
                 >
-                  {m.body}
+                  <p>{m.body}</p>
+                  <p
+                    className={`mt-1 text-[10px] ${
+                      m.sender_id === userId
+                        ? "text-white/70"
+                        : "text-[#76808F]"
+                    }`}
+                  >
+                    {new Date(m.created_at).toLocaleTimeString("en-IN", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                    {m.sender_id === userId && (
+                      <span className="ml-2">
+                        {m.read_at ? "• Read" : "• Sent"}
+                      </span>
+                    )}
+                  </p>
                 </div>
               ))}
             </div>

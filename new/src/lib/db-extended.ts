@@ -309,6 +309,38 @@ export async function listInterestsForUser(userId: string) {
   );
 }
 
+export async function createNotification(params: {
+  userId: string;
+  type: string;
+  title: string;
+  body: string;
+}) {
+  const now = new Date().toISOString();
+  if (isSupabaseConfigured()) {
+    const sb = getSupabaseAdmin();
+    await sb.from("notifications").insert({
+      user_id: params.userId,
+      type: params.type,
+      title: params.title,
+      body: params.body,
+      created_at: now,
+    });
+    return;
+  }
+  const db = ensureLocalDb();
+  const items = getExtendedArray<NotificationRecord>(db, "notifications");
+  items.unshift({
+    id: crypto.randomUUID(),
+    user_id: params.userId,
+    type: params.type,
+    title: params.title,
+    body: params.body,
+    read_at: null,
+    created_at: now,
+  });
+  saveLocalDb(db);
+}
+
 export async function sendInterest(
   senderId: string,
   receiverId: string,
@@ -317,6 +349,17 @@ export async function sendInterest(
   const now = new Date().toISOString();
   if (isSupabaseConfigured()) {
     const sb = getSupabaseAdmin();
+    const { data: existing } = await sb
+      .from("interests")
+      .select("*")
+      .eq("sender_id", senderId)
+      .eq("receiver_id", receiverId)
+      .maybeSingle();
+
+    if (existing && existing.status !== "declined") {
+      throw new Error("INTEREST_ALREADY_EXISTS");
+    }
+
     const { data, error } = await sb
       .from("interests")
       .upsert(
@@ -333,6 +376,13 @@ export async function sendInterest(
       .select("*")
       .single();
     if (error) throw new Error(error.message);
+
+    await createNotification({
+      userId: receiverId,
+      type: "interest_received",
+      title: "New Interest Received",
+      body: "A member has expressed interest in your profile.",
+    });
     return data as InterestRecord;
   }
 
@@ -342,9 +392,19 @@ export async function sendInterest(
     (i) => i.sender_id === senderId && i.receiver_id === receiverId
   );
   if (existing) {
+    if (existing.status !== "declined") {
+      throw new Error("INTEREST_ALREADY_EXISTS");
+    }
+    existing.status = "pending";
     existing.note = note;
     existing.updated_at = now;
     saveLocalDb(db);
+    await createNotification({
+      userId: receiverId,
+      type: "interest_received",
+      title: "New Interest Received",
+      body: "A member has expressed interest in your profile.",
+    });
     return existing;
   }
   const created: InterestRecord = {
@@ -358,7 +418,42 @@ export async function sendInterest(
   };
   items.unshift(created);
   saveLocalDb(db);
+  await createNotification({
+    userId: receiverId,
+    type: "interest_received",
+    title: "New Interest Received",
+    body: "A member has expressed interest in your profile.",
+  });
   return created;
+}
+
+export async function withdrawInterest(
+  interestId: string,
+  senderId: string
+): Promise<boolean> {
+  if (isSupabaseConfigured()) {
+    const sb = getSupabaseAdmin();
+    const { data } = await sb
+      .from("interests")
+      .delete()
+      .eq("id", interestId)
+      .eq("sender_id", senderId)
+      .eq("status", "pending")
+      .select("id");
+    return Boolean(data && data.length > 0);
+  }
+  const db = ensureLocalDb();
+  const items = getExtendedArray<InterestRecord>(db, "interests");
+  const idx = items.findIndex(
+    (i) =>
+      i.id === interestId &&
+      i.sender_id === senderId &&
+      i.status === "pending"
+  );
+  if (idx === -1) return false;
+  items.splice(idx, 1);
+  saveLocalDb(db);
+  return true;
 }
 
 export async function respondToInterest(
@@ -387,6 +482,14 @@ export async function respondToInterest(
   target.status = status;
   target.updated_at = now;
   saveLocalDb(db);
+  if (status === "accepted") {
+    await createNotification({
+      userId: target.sender_id,
+      type: "interest_accepted",
+      title: "Interest Accepted",
+      body: "Your interest was accepted by a member.",
+    });
+  }
   return target;
 }
 
@@ -554,6 +657,12 @@ export async function sendMessageBetweenUsers(
   };
   msgs.push(msg);
   saveLocalDb(db);
+  await createNotification({
+    userId: receiverId,
+    type: "new_message",
+    title: "New Message Received",
+    body: "You have received a new message from a member.",
+  });
   return { conversation: conv, message: msg };
 }
 
@@ -588,7 +697,17 @@ export async function listMessagesInConversation(
   );
   if (!conv) return [];
   const msgs = getExtendedArray<MessageRecord>(db, "messages");
-  return msgs.filter((m) => m.conversation_id === conversationId);
+  const convMsgs = msgs.filter((m) => m.conversation_id === conversationId);
+  let changed = false;
+  const now = new Date().toISOString();
+  for (const m of convMsgs) {
+    if (m.sender_id !== userId && !m.read_at) {
+      m.read_at = now;
+      changed = true;
+    }
+  }
+  if (changed) saveLocalDb(db);
+  return convMsgs;
 }
 
 /* ---------------- Notifications & Reports ---------------- */

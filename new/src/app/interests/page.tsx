@@ -50,6 +50,11 @@ export default function InterestsPage() {
     load();
   }
 
+  async function withdraw(id: string) {
+    await fetch(`/api/interests/${id}`, { method: "DELETE" });
+    load();
+  }
+
   const received = items.filter((i) => i.receiver_id === userId);
   const sent = items.filter((i) => i.sender_id === userId);
 
@@ -162,7 +167,7 @@ export default function InterestsPage() {
                 sent.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between py-4"
+                    className="flex items-center justify-between gap-3 py-4"
                   >
                     <Link
                       href={`/profiles/${item.receiver_id}`}
@@ -170,17 +175,28 @@ export default function InterestsPage() {
                     >
                       View Recipient Profile
                     </Link>
-                    <StatusBadge
-                      tone={
-                        item.status === "accepted"
-                          ? "emerald"
-                          : item.status === "declined"
-                          ? "danger"
-                          : "gold"
-                      }
-                    >
-                      {item.status}
-                    </StatusBadge>
+                    <div className="flex items-center gap-2">
+                      <StatusBadge
+                        tone={
+                          item.status === "accepted"
+                            ? "emerald"
+                            : item.status === "declined"
+                            ? "danger"
+                            : "gold"
+                        }
+                      >
+                        {item.status}
+                      </StatusBadge>
+                      {item.status === "pending" && (
+                        <button
+                          type="button"
+                          onClick={() => withdraw(item.id)}
+                          className="rounded border border-[#E5DFD2] px-2 py-1 text-[11px] font-medium text-[#4A5565] hover:border-red-300 hover:text-red-700"
+                        >
+                          Withdraw
+                        </button>
+                      )}
+                    </div>
                   </div>
                 ))
               )}

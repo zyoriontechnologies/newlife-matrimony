@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
+import { findProfileById, toPublicProfile } from "@/lib/db";
 import { listShortlists, toggleShortlist } from "@/lib/db-extended";
 
 export async function GET() {
@@ -8,7 +9,16 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const shortlists = await listShortlists(session.userId);
-  return NextResponse.json({ shortlists });
+  const enriched = await Promise.all(
+    shortlists.map(async (s) => {
+      const p = await findProfileById(s.target_profile_id);
+      return {
+        ...s,
+        profile: p ? toPublicProfile(p, null) : null,
+      };
+    })
+  );
+  return NextResponse.json({ shortlists: enriched });
 }
 
 export async function POST(request: Request) {

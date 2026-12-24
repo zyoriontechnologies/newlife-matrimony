@@ -90,7 +90,15 @@ export interface ProfileFilters {
   religion?: string;
   caste?: string;
   subcaste?: string;
+  education?: string;
+  occupation?: string;
+  employment_type?: string;
+  mother_tongue?: string;
+  location?: string;
   minAge?: number;
   maxAge?: number;
   search?: string;
+  sort?: "newest" | "age_asc" | "age_desc";
+  page?: number;
+  limit?: number;
 }

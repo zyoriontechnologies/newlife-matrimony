@@ -5,11 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { EmptyState } from "@/components/ui/EmptyState";
+import type { PublicProfile } from "@/lib/types";
 
 interface ShortlistItem {
   id: string;
   target_profile_id: string;
   created_at: string;
+  profile?: PublicProfile | null;
 }
 
 export default function ShortlistsPage() {
@@ -57,7 +59,7 @@ export default function ShortlistsPage() {
           Saved Matches
         </p>
         <h1 className="font-display mt-1 text-3xl font-semibold text-[#1E5B46]">
-          Shortlisted Profiles
+          Shortlisted Profiles ({items.length})
         </h1>
       </div>
 
@@ -81,14 +83,22 @@ export default function ShortlistsPage() {
           {items.map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between px-6 py-4"
+              className="flex flex-wrap items-center justify-between gap-4 px-6 py-4"
             >
-              <Link
-                href={`/profiles/${item.target_profile_id}`}
-                className="text-sm font-semibold text-[#1E5B46] hover:underline"
-              >
-                Open Shortlisted Profile
-              </Link>
+              <div>
+                <Link
+                  href={`/profiles/${item.target_profile_id}`}
+                  className="font-display text-xl font-semibold text-[#1E5B46] hover:underline"
+                >
+                  {item.profile?.full_name || "Shortlisted Profile"}
+                </Link>
+                {item.profile && (
+                  <p className="mt-0.5 text-xs text-[#4A5565]">
+                    {item.profile.age} yrs • {item.profile.region} •{" "}
+                    {item.profile.education} • {item.profile.occupation}
+                  </p>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => remove(item.target_profile_id)}

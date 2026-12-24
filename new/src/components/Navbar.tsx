@@ -116,6 +116,9 @@ export function Navbar() {
               <Link href="/browse" className={navLinkClass("/browse")}>
                 Discover Profiles
               </Link>
+              <Link href="/matches" className={navLinkClass("/matches")}>
+                Matches
+              </Link>
               <Link href="/interests" className={navLinkClass("/interests")}>
                 Interests
               </Link>
@@ -283,6 +286,7 @@ export function Navbar() {
                 {[
                   ["/dashboard", "Dashboard"],
                   ["/browse", "Discover Profiles"],
+                  ["/matches", "Matches"],
                   ["/interests", "Interests"],
                   ["/shortlists", "Shortlists"],
                   ["/messages", "Messages"],

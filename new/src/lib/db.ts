@@ -387,6 +387,14 @@ export async function listOppositeGenderProfiles(
   }
 
   const filtered = profiles.filter((p) => {
+    const ext = p as ProfileRecord & {
+      employment_type?: string;
+      mother_tongue?: string;
+      location?: string;
+      is_active?: boolean;
+      deleted_at?: string | null;
+    };
+    if (ext.deleted_at || ext.is_active === false) return false;
     if (filters.region && p.region !== filters.region) return false;
     if (filters.marital_status && p.marital_status !== filters.marital_status)
       return false;
@@ -403,6 +411,42 @@ export async function listOppositeGenderProfiles(
     ) {
       return false;
     }
+    if (
+      filters.education &&
+      !p.education.toLowerCase().includes(filters.education.trim().toLowerCase())
+    ) {
+      return false;
+    }
+    if (
+      filters.occupation &&
+      !p.occupation
+        .toLowerCase()
+        .includes(filters.occupation.trim().toLowerCase())
+    ) {
+      return false;
+    }
+    if (
+      filters.employment_type &&
+      ext.employment_type !== filters.employment_type
+    ) {
+      return false;
+    }
+    if (
+      filters.mother_tongue &&
+      !(ext.mother_tongue || "")
+        .toLowerCase()
+        .includes(filters.mother_tongue.trim().toLowerCase())
+    ) {
+      return false;
+    }
+    if (
+      filters.location &&
+      !(ext.location || "")
+        .toLowerCase()
+        .includes(filters.location.trim().toLowerCase())
+    ) {
+      return false;
+    }
     const age = calculateAge(p.dob);
     if (filters.minAge && age < filters.minAge) return false;
     if (filters.maxAge && age > filters.maxAge) return false;
@@ -415,6 +459,8 @@ export async function listOppositeGenderProfiles(
         p.caste,
         p.subcaste,
         p.region,
+        ext.location || "",
+        ext.mother_tongue || "",
         p.description,
       ]
         .join(" ")
@@ -423,6 +469,17 @@ export async function listOppositeGenderProfiles(
     }
     return true;
   });
+
+  if (filters.sort === "age_asc") {
+    filtered.sort((a, b) => calculateAge(a.dob) - calculateAge(b.dob));
+  } else if (filters.sort === "age_desc") {
+    filtered.sort((a, b) => calculateAge(b.dob) - calculateAge(a.dob));
+  } else {
+    filtered.sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+  }
 
   return filtered.map((p) => toPublicProfile(p, unlockMap.get(p.id) || null));
 }

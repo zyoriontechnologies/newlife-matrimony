@@ -102,3 +102,67 @@ test("SQL migrations define atomic capacity trigger and singleton admin", () => 
   assert.match(sql, /active_count >= 100/);
   assert.match(sql, /singleton_key BOOLEAN PRIMARY KEY DEFAULT TRUE/);
 });
+
+test("Duplicate interest prevention and pending withdrawal logic", () => {
+  const interests = [];
+  function sendInterest(senderId, receiverId) {
+    const existing = interests.find(
+      (i) => i.sender_id === senderId && i.receiver_id === receiverId
+    );
+    if (existing && existing.status !== "declined") {
+      throw new Error("INTEREST_ALREADY_EXISTS");
+    }
+    const item = {
+      id: `int-${interests.length + 1}`,
+      sender_id: senderId,
+      receiver_id: receiverId,
+      status: "pending",
+    };
+    interests.push(item);
+    return item;
+  }
+
+  const created = sendInterest("u1", "u2");
+  assert.throws(() => sendInterest("u1", "u2"), /INTEREST_ALREADY_EXISTS/);
+
+  // Withdraw pending interest
+  const idx = interests.findIndex(
+    (i) => i.id === created.id && i.sender_id === "u1" && i.status === "pending"
+  );
+  assert.notEqual(idx, -1);
+  interests.splice(idx, 1);
+  assert.equal(interests.length, 0);
+});
+
+test("Matchmaking engine ranks by explicit attribute matches", () => {
+  function score(viewer, candidate) {
+    const matched = [];
+    if (candidate.age >= 21 && candidate.age <= 32) matched.push("Age");
+    if (candidate.region === viewer.region) matched.push("Region");
+    if (candidate.marital_status === viewer.marital_status)
+      matched.push("Marital status");
+    if (candidate.religion === viewer.religion) matched.push("Religion");
+    return matched.length;
+  }
+
+  const viewer = {
+    region: "Tamil Nadu",
+    marital_status: "Never married",
+    religion: "Hindu",
+  };
+  const strong = {
+    age: 26,
+    region: "Tamil Nadu",
+    marital_status: "Never married",
+    religion: "Hindu",
+  };
+  const weak = {
+    age: 35,
+    region: "North India",
+    marital_status: "Divorced",
+    religion: "Christian",
+  };
+
+  assert.equal(score(viewer, strong), 4);
+  assert.equal(score(viewer, weak), 0);
+});

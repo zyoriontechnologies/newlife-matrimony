@@ -44,6 +44,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ interest }, { status: 201 });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Could not send interest.";
-    return NextResponse.json({ error: msg }, { status: 400 });
+    const status = msg.includes("INTEREST_ALREADY_EXISTS") ? 409 : 400;
+    const friendly =
+      status === 409
+        ? "You have already sent an interest to this profile."
+        : msg;
+    return NextResponse.json({ error: friendly }, { status });
   }
 }
