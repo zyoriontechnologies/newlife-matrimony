@@ -32,7 +32,7 @@ export default function ShortlistsPage() {
   }, [router]);
 
   useEffect(() => {
-    load();
+    Promise.resolve().then(load);
   }, [load]);
 
   async function remove(targetProfileId: string) {

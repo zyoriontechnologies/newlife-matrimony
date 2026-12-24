@@ -36,7 +36,7 @@ export default function AdminApprovalsPage() {
   }, []);
 
   useEffect(() => {
-    load();
+    Promise.resolve().then(load);
   }, [load]);
 
   async function decide(profileId: string, status: "approved" | "rejected") {

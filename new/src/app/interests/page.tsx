@@ -38,7 +38,7 @@ export default function InterestsPage() {
   }, [router]);
 
   useEffect(() => {
-    load();
+    Promise.resolve().then(load);
   }, [load]);
 
   async function respond(id: string, status: "accepted" | "declined") {

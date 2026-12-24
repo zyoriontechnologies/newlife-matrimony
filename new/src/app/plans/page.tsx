@@ -21,6 +21,7 @@ export default function PlansPage() {
   const [subscriptions, setSubscriptions] = useState<SubscriptionRecord[]>([]);
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [nowMs, setNowMs] = useState(0);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -48,10 +49,11 @@ export default function PlansPage() {
       }
     }
     setLoading(false);
+    setNowMs(Date.now());
   }, []);
 
   useEffect(() => {
-    loadAccount();
+    Promise.resolve().then(loadAccount);
   }, [loadAccount]);
 
   function handleBuyPlan(code: PlanCode) {
@@ -234,9 +236,11 @@ export default function PlansPage() {
               <div className="mt-4 divide-y divide-[#E5DFD2]">
                 {subscriptions.map((sub) => {
                   const expiresAt = new Date(sub.expires_at);
-                  const daysLeft = Math.ceil(
-                    (expiresAt.getTime() - Date.now()) / (1000 * 60 * 60 * 24)
-                  );
+                  const daysLeft = nowMs
+                    ? Math.ceil(
+                        (expiresAt.getTime() - nowMs) / (1000 * 60 * 60 * 24)
+                      )
+                    : 999;
                   return (
                     <div
                       key={sub.id}

@@ -51,7 +51,7 @@ export default function MessagesPage() {
   }, [router, activeConv]);
 
   useEffect(() => {
-    loadConversations();
+    Promise.resolve().then(loadConversations);
   }, [loadConversations]);
 
   useEffect(() => {

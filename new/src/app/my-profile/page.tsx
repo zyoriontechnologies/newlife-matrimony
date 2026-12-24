@@ -88,7 +88,7 @@ export default function MyProfilePage() {
   }, [router]);
 
   useEffect(() => {
-    loadData();
+    Promise.resolve().then(loadData);
   }, [loadData]);
 
   async function handleSave(e: React.FormEvent) {

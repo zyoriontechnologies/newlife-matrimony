@@ -66,7 +66,7 @@ export default function ProfileDetailPage() {
   }, [params.id, router]);
 
   useEffect(() => {
-    loadProfile();
+    Promise.resolve().then(loadProfile);
   }, [loadProfile]);
 
   async function handleCreditUnlock() {

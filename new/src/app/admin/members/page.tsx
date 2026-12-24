@@ -42,7 +42,7 @@ export default function AdminMembersPage() {
   }, [page]);
 
   useEffect(() => {
-    loadMembers();
+    Promise.resolve().then(loadMembers);
   }, [loadMembers]);
 
   async function handleAction(

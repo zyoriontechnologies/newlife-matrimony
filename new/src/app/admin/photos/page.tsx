@@ -28,7 +28,7 @@ export default function AdminPhotosPage() {
   }, []);
 
   useEffect(() => {
-    load();
+    Promise.resolve().then(load);
   }, [load]);
 
   async function moderate(photoId: string, status: "approved" | "rejected") {

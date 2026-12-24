@@ -29,7 +29,7 @@ export default function AdminVerificationsPage() {
   }, []);
 
   useEffect(() => {
-    load();
+    Promise.resolve().then(load);
   }, [load]);
 
   async function review(verificationId: string, status: "approved" | "rejected") {
