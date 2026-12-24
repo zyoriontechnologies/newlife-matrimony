@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "How It Works",
+  description:
+    "Create your free profile, discover opposite-gender matches across South and North India, and connect directly.",
+};
 
 const STEPS = [
   {

@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "About Us",
+  description:
+    "Learn about NewLife Matrimony—a direct, respectful matrimonial platform serving South and North India.",
+};
 
 export default function AboutPage() {
   return (

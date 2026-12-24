@@ -63,6 +63,7 @@ export default function AdminPhotosPage() {
               <img
                 src={ph.storage_path}
                 alt="Customer upload"
+                loading="lazy"
                 className="h-48 w-full rounded-lg object-cover"
               />
               <div className="mt-3 flex items-center justify-between">
