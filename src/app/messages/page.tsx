@@ -2,8 +2,8 @@
 
 import { ArrowLeft, Send } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 interface Conversation {
@@ -26,15 +26,23 @@ interface Message {
   created_at: string;
 }
 
-export default function MessagesPage() {
+function MessagesContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const requestedConvId = searchParams.get("conversationId");
+
   const [userId, setUserId] = useState("");
   const [conversations, setConversations] = useState<Conversation[]>([]);
-  const [activeConv, setActiveConv] = useState<Conversation | null>(null);
-  const [mobileShowChat, setMobileShowChat] = useState(false);
+  const [activeConvId, setActiveConvId] = useState<string | null>(
+    requestedConvId
+  );
+  const [mobileShowChat, setMobileShowChat] = useState(
+    Boolean(requestedConvId)
+  );
   const [messages, setMessages] = useState<Message[]>([]);
   const [body, setBody] = useState("");
   const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const loadConversations = useCallback(async () => {
@@ -50,50 +58,67 @@ export default function MessagesPage() {
     const data = await res.json();
     const list = (data.conversations || []) as Conversation[];
     setConversations(list);
-    if (list.length > 0 && !activeConv) {
-      setActiveConv(list[0]);
-    }
+    setActiveConvId((prev) => {
+      if (requestedConvId && list.some((c) => c.id === requestedConvId)) {
+        return requestedConvId;
+      }
+      if (prev && list.some((c) => c.id === prev)) return prev;
+      return list.length > 0 ? list[0].id : null;
+    });
     setLoading(false);
-  }, [router, activeConv]);
+  }, [router, requestedConvId]);
 
   useEffect(() => {
     Promise.resolve().then(loadConversations);
   }, [loadConversations]);
 
-  useEffect(() => {
-    if (!activeConv) return;
-    fetch(`/api/messages?conversationId=${activeConv.id}`, {
+  const fetchMessages = useCallback(async (convId: string) => {
+    const res = await fetch(`/api/messages?conversationId=${convId}`, {
       cache: "no-store",
-    })
-      .then((r) => r.json())
-      .then((d) => setMessages(d.messages || []));
-  }, [activeConv]);
+    });
+    if (res.ok) {
+      const d = await res.json();
+      setMessages(d.messages || []);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!activeConvId) return;
+    Promise.resolve().then(() => fetchMessages(activeConvId));
+    const timer = setInterval(() => {
+      fetchMessages(activeConvId);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [activeConvId, fetchMessages]);
+
+  const activeConv =
+    conversations.find((c) => c.id === activeConvId) || null;
 
   async function handleSend(e: React.FormEvent) {
     e.preventDefault();
-    if (!activeConv || !body.trim()) return;
+    if (!activeConv || !body.trim() || sending) return;
     setError("");
+    setSending(true);
     const receiverId =
       activeConv.participant_a_id === userId
         ? activeConv.participant_b_id
         : activeConv.participant_a_id;
-    const res = await fetch("/api/messages", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ receiverId, body }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data.error || "Could not send message.");
-      return;
+    try {
+      const res = await fetch("/api/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ receiverId, body }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Could not send message.");
+        return;
+      }
+      setBody("");
+      await fetchMessages(activeConv.id);
+    } finally {
+      setSending(false);
     }
-    setBody("");
-    const msgsRes = await fetch(
-      `/api/messages?conversationId=${activeConv.id}`,
-      { cache: "no-store" }
-    );
-    const msgsData = await msgsRes.json();
-    setMessages(msgsData.messages || []);
   }
 
   if (loading) {
@@ -132,7 +157,6 @@ export default function MessagesPage() {
         </div>
       ) : (
         <div className="mt-4 grid overflow-hidden rounded-xl border border-[#E5DFD2] bg-white md:grid-cols-12">
-          {/* Conversations List */}
           <aside
             className={`${
               mobileShowChat ? "hidden md:block" : "block"
@@ -143,7 +167,7 @@ export default function MessagesPage() {
                 key={c.id}
                 type="button"
                 onClick={() => {
-                  setActiveConv(c);
+                  setActiveConvId(c.id);
                   setMobileShowChat(true);
                 }}
                 className={`block w-full px-4 py-3.5 text-left transition-colors ${
@@ -163,7 +187,6 @@ export default function MessagesPage() {
             ))}
           </aside>
 
-          {/* Chat Thread */}
           <section
             className={`${
               mobileShowChat ? "flex" : "hidden md:flex"
@@ -198,35 +221,38 @@ export default function MessagesPage() {
               )}
 
               <div className="max-h-[340px] space-y-2.5 overflow-y-auto pr-1">
-                {messages.map((m) => (
-                  <div
-                    key={m.id}
-                    className={`max-w-[85%] rounded-lg px-3.5 py-2 text-sm sm:max-w-md ${
-                      m.sender_id === userId
-                        ? "ml-auto bg-[#1E5B46] text-white"
-                        : "bg-[#FAF8F4] text-[#141E28]"
-                    }`}
-                  >
-                    <p>{m.body}</p>
-                    <p
-                      className={`mt-1 text-[10px] ${
-                        m.sender_id === userId
-                          ? "text-white/70"
-                          : "text-[#76808F]"
+                {messages.map((m) => {
+                  const isMine = m.sender_id === userId;
+                  return (
+                    <div
+                      key={m.id}
+                      className={`max-w-[85%] rounded-lg px-3.5 py-2 text-sm sm:max-w-md ${
+                        isMine
+                          ? "ml-auto bg-[#1E5B46] text-white"
+                          : "bg-[#FAF8F4] text-[#141E28]"
                       }`}
                     >
-                      {new Date(m.created_at).toLocaleTimeString("en-IN", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                      {m.sender_id === userId && (
+                      <p>{m.body}</p>
+                      <p
+                        className={`mt-1 text-[10px] ${
+                          isMine ? "text-white/70" : "text-[#76808F]"
+                        }`}
+                      >
+                        {new Date(m.created_at).toLocaleTimeString("en-IN", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                         <span className="ml-2">
-                          {m.read_at ? "• Read" : "• Sent"}
+                          {isMine
+                            ? m.read_at
+                              ? "• Read"
+                              : "• Sent"
+                            : "• Received"}
                         </span>
-                      )}
-                    </p>
-                  </div>
-                ))}
+                      </p>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
@@ -247,10 +273,11 @@ export default function MessagesPage() {
                 />
                 <button
                   type="submit"
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-[#1E5B46] px-4 text-xs font-semibold text-white hover:bg-[#164434]"
+                  disabled={sending}
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-[#1E5B46] px-4 text-xs font-semibold text-white hover:bg-[#164434] disabled:opacity-60"
                 >
                   <Send className="h-3.5 w-3.5" />
-                  Send
+                  {sending ? "Sending..." : "Send"}
                 </button>
               </form>
             </div>
@@ -258,5 +285,19 @@ export default function MessagesPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function MessagesPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-5xl px-4 py-6">
+          <div className="h-64 animate-pulse rounded-xl border border-[#E5DFD2] bg-white" />
+        </div>
+      }
+    >
+      <MessagesContent />
+    </Suspense>
   );
 }

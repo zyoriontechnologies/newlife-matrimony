@@ -170,7 +170,9 @@ export default function ProfileDetailPage() {
       }),
     });
     if (res.ok) {
-      router.push("/messages");
+      const data = await res.json();
+      const convId = data?.conversation?.id;
+      router.push(convId ? `/messages?conversationId=${convId}` : "/messages");
     } else {
       const data = await res.json();
       setError(data.error || "Could not start conversation.");

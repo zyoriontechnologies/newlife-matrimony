@@ -175,7 +175,7 @@ test("Full E2E HTTP Suite: Public pages, Customer Journey, Privacy & Admin Guard
   });
   assert.equal(intDup.status, 409);
 
-  // 8. Shortlist toggle
+  // 8. Shortlist toggle (isolated to Groom only, NOT visible in Bride's shortlist)
   const shortRes = await fetch(`${BASE}/api/shortlists`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Cookie: cookieHeader },
@@ -184,6 +184,20 @@ test("Full E2E HTTP Suite: Public pages, Customer Journey, Privacy & Admin Guard
   assert.equal(shortRes.status, 200);
   const shortData = await shortRes.json();
   assert.equal(shortData.shortlisted, true);
+
+  const femShortRes = await fetch(`${BASE}/api/shortlists`, {
+    headers: { Cookie: femCookie },
+  });
+  const femShortData = await femShortRes.json();
+  assert.equal(femShortData.shortlists.length, 0);
+
+  // Interests visible on both sides with profile names
+  const femIntRes = await fetch(`${BASE}/api/interests`, {
+    headers: { Cookie: femCookie },
+  });
+  const femIntData = await femIntRes.json();
+  assert.ok(femIntData.interests.length > 0);
+  assert.equal(femIntData.interests[0].senderProfile.full_name, "QA Test Groom");
 
   // 9. Matching engine
   const matchRes = await fetch(`${BASE}/api/matches`, {
@@ -228,6 +242,15 @@ test("Full E2E HTTP Suite: Public pages, Customer Journey, Privacy & Admin Guard
     body: JSON.stringify({ receiverId: targetId, body: "Hello after unlock" }),
   });
   assert.equal(unlockedMsgRes.status, 201);
+  const unlockedMsgData = await unlockedMsgRes.json();
+  const convId = unlockedMsgData.conversation.id;
+
+  const femMsgsRes = await fetch(`${BASE}/api/messages?conversationId=${convId}`, {
+    headers: { Cookie: femCookie },
+  });
+  const femMsgsData = await femMsgsRes.json();
+  assert.equal(femMsgsData.messages.length, 1);
+  assert.equal(femMsgsData.messages[0].body, "Hello after unlock");
 
   // 10. Dynamic plans & Data Export (DPDP)
   const plansRes = await fetch(`${BASE}/api/plans`);

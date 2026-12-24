@@ -7,6 +7,14 @@ import { useCallback, useEffect, useState } from "react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 
+interface ProfileSummary {
+  id: string;
+  full_name: string;
+  age: number;
+  region: string;
+  occupation: string;
+}
+
 interface InterestItem {
   id: string;
   sender_id: string;
@@ -14,6 +22,8 @@ interface InterestItem {
   status: "pending" | "accepted" | "declined";
   note: string;
   created_at: string;
+  senderProfile?: ProfileSummary | null;
+  receiverProfile?: ProfileSummary | null;
 }
 
 export default function InterestsPage() {
@@ -23,7 +33,6 @@ export default function InterestsPage() {
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    setLoading(true);
     const meRes = await fetch("/api/auth/me", { cache: "no-store" });
     const me = await meRes.json();
     if (!me.user) {
@@ -60,25 +69,22 @@ export default function InterestsPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-10">
+      <div className="mx-auto max-w-5xl px-4 py-6">
         <div className="h-64 animate-pulse rounded-xl border border-[#E5DFD2] bg-white" />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="border-b border-[#E5DFD2] pb-5">
-        <p className="text-xs font-semibold tracking-[0.2em] text-[#B5944B] uppercase">
-          Connections
-        </p>
-        <h1 className="font-display mt-1 text-3xl font-semibold text-[#1E5B46]">
+    <div className="mx-auto max-w-5xl px-4 py-5 sm:px-6 lg:px-8">
+      <div className="border-b border-[#E5DFD2] pb-4">
+        <h1 className="font-display text-2xl font-semibold text-[#1E5B46] sm:text-3xl">
           Interests Received &amp; Sent
         </h1>
       </div>
 
       {items.length === 0 ? (
-        <div className="mt-8">
+        <div className="mt-6">
           <EmptyState
             title="No interests yet"
             description="Browse opposite-gender profiles and send an interest when you find a suitable match."
@@ -93,26 +99,35 @@ export default function InterestsPage() {
           />
         </div>
       ) : (
-        <div className="mt-8 grid gap-8 md:grid-cols-2">
-          <section className="rounded-xl border border-[#E5DFD2] bg-white p-6">
-            <h2 className="font-display text-2xl font-semibold text-[#1E5B46]">
+        <div className="mt-5 grid gap-6 md:grid-cols-2">
+          <section className="rounded-xl border border-[#E5DFD2] bg-white p-5">
+            <h2 className="font-display text-xl font-semibold text-[#1E5B46]">
               Received ({received.length})
             </h2>
-            <div className="mt-4 divide-y divide-[#E5DFD2]">
+            <div className="mt-3 divide-y divide-[#E5DFD2]">
               {received.length === 0 ? (
                 <p className="py-4 text-xs text-[#76808F]">
                   No interests received yet.
                 </p>
               ) : (
                 received.map((item) => (
-                  <div key={item.id} className="space-y-2 py-4">
-                    <div className="flex items-center justify-between">
-                      <Link
-                        href={`/profiles/${item.sender_id}`}
-                        className="text-sm font-semibold text-[#1E5B46] hover:underline"
-                      >
-                        View Sender Profile
-                      </Link>
+                  <div key={item.id} className="space-y-2 py-3.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <Link
+                          href={`/profiles/${item.sender_id}`}
+                          className="font-display text-lg font-semibold text-[#1E5B46] hover:underline"
+                        >
+                          {item.senderProfile?.full_name || "Member Profile"}
+                        </Link>
+                        {item.senderProfile && (
+                          <p className="text-xs text-[#4A5565]">
+                            {item.senderProfile.age} yrs •{" "}
+                            {item.senderProfile.region} •{" "}
+                            {item.senderProfile.occupation}
+                          </p>
+                        )}
+                      </div>
                       <StatusBadge
                         tone={
                           item.status === "accepted"
@@ -154,11 +169,11 @@ export default function InterestsPage() {
             </div>
           </section>
 
-          <section className="rounded-xl border border-[#E5DFD2] bg-white p-6">
-            <h2 className="font-display text-2xl font-semibold text-[#1E5B46]">
+          <section className="rounded-xl border border-[#E5DFD2] bg-white p-5">
+            <h2 className="font-display text-xl font-semibold text-[#1E5B46]">
               Sent ({sent.length})
             </h2>
-            <div className="mt-4 divide-y divide-[#E5DFD2]">
+            <div className="mt-3 divide-y divide-[#E5DFD2]">
               {sent.length === 0 ? (
                 <p className="py-4 text-xs text-[#76808F]">
                   You have not sent any interests yet.
@@ -167,14 +182,23 @@ export default function InterestsPage() {
                 sent.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-3 py-4"
+                    className="flex items-start justify-between gap-3 py-3.5"
                   >
-                    <Link
-                      href={`/profiles/${item.receiver_id}`}
-                      className="text-sm font-semibold text-[#1E5B46] hover:underline"
-                    >
-                      View Recipient Profile
-                    </Link>
+                    <div>
+                      <Link
+                        href={`/profiles/${item.receiver_id}`}
+                        className="font-display text-lg font-semibold text-[#1E5B46] hover:underline"
+                      >
+                        {item.receiverProfile?.full_name || "Member Profile"}
+                      </Link>
+                      {item.receiverProfile && (
+                        <p className="text-xs text-[#4A5565]">
+                          {item.receiverProfile.age} yrs •{" "}
+                          {item.receiverProfile.region} •{" "}
+                          {item.receiverProfile.occupation}
+                        </p>
+                      )}
+                    </div>
                     <div className="flex items-center gap-2">
                       <StatusBadge
                         tone={

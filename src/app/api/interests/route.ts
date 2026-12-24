@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
+import { calculateAge } from "@/lib/constants";
 import { findProfileById } from "@/lib/db";
 import { listInterestsForUser, sendInterest } from "@/lib/db-extended";
 import { sanitizeText } from "@/lib/security";
@@ -10,7 +11,36 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const interests = await listInterestsForUser(session.userId);
-  return NextResponse.json({ interests });
+  const enriched = await Promise.all(
+    interests.map(async (item) => {
+      const [sender, receiver] = await Promise.all([
+        findProfileById(item.sender_id),
+        findProfileById(item.receiver_id),
+      ]);
+      return {
+        ...item,
+        senderProfile: sender
+          ? {
+              id: sender.id,
+              full_name: sender.full_name,
+              age: calculateAge(sender.dob),
+              region: sender.region,
+              occupation: sender.occupation,
+            }
+          : null,
+        receiverProfile: receiver
+          ? {
+              id: receiver.id,
+              full_name: receiver.full_name,
+              age: calculateAge(receiver.dob),
+              region: receiver.region,
+              occupation: receiver.occupation,
+            }
+          : null,
+      };
+    })
+  );
+  return NextResponse.json({ interests: enriched });
 }
 
 export async function POST(request: Request) {
