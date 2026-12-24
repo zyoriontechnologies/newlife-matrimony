@@ -18,7 +18,10 @@ export async function GET(
 
   const { id } = await context.params;
   const profile = await findProfileById(id);
-  if (!profile) {
+  const ext = profile as
+    | (typeof profile & { is_active?: boolean; deleted_at?: string | null })
+    | null;
+  if (!profile || ext?.deleted_at || ext?.is_active === false) {
     return NextResponse.json({ error: "Profile not found." }, { status: 404 });
   }
 

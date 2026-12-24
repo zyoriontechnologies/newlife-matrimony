@@ -1,6 +1,14 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
-import { updateProfile } from "@/lib/db";
+import { SESSION_COOKIE_NAME, getSession } from "@/lib/auth";
+import {
+  ensureLocalDb,
+  getSupabaseAdmin,
+  isSupabaseConfigured,
+  saveLocalDb,
+  updateProfile,
+} from "@/lib/db";
+import { recordAuditLog } from "@/lib/db-extended";
+import type { ProfileRecord } from "@/lib/types";
 
 export async function PUT(request: Request) {
   const session = await getSession();
@@ -43,4 +51,55 @@ export async function PUT(request: Request) {
     const message = err instanceof Error ? err.message : "Update failed.";
     return NextResponse.json({ error: message }, { status: 400 });
   }
+}
+
+export async function DELETE() {
+  const session = await getSession();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const now = new Date().toISOString();
+  if (isSupabaseConfigured()) {
+    const sb = getSupabaseAdmin();
+    await sb
+      .from("profiles")
+      .update({
+        is_active: false,
+        deleted_at: now,
+        updated_at: now,
+      })
+      .eq("id", session.userId);
+  } else {
+    const db = ensureLocalDb();
+    const target = (db.profiles as ProfileRecord[]).find(
+      (p) => p.id === session.userId
+    ) as (ProfileRecord & { is_active?: boolean; deleted_at?: string | null }) | undefined;
+    if (target) {
+      target.is_active = false;
+      target.deleted_at = now;
+      target.updated_at = now;
+      saveLocalDb(db);
+    }
+  }
+
+  await recordAuditLog({
+    actorRole: "customer",
+    actorId: session.userId,
+    action: "account_deactivated_deleted",
+    entityType: "profile",
+    entityId: session.userId,
+  });
+
+  const res = NextResponse.json({
+    ok: true,
+    message: "Your account has been deactivated and scheduled for deletion.",
+  });
+  res.cookies.set(SESSION_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  });
+  return res;
 }

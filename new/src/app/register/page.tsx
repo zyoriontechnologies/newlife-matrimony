@@ -74,6 +74,7 @@ export default function RegisterPage() {
     phone: "",
     whatsapp: "",
     password: "",
+    consentAccepted: false,
   });
 
   const currentAge = form.dob ? calculateAge(form.dob) : null;
@@ -143,6 +144,10 @@ export default function RegisterPage() {
     }
     if (!form.email.trim() || !form.phone.trim() || form.password.length < 6) {
       setError("Please provide valid Email, Phone, and Password (6+ chars).");
+      return;
+    }
+    if (!form.consentAccepted) {
+      setError("Please review and accept the Privacy Policy consent notice.");
       return;
     }
 
@@ -659,6 +664,33 @@ export default function RegisterPage() {
                   placeholder="Minimum 6 characters"
                   className={inputClass}
                 />
+              </div>
+              <div className="sm:col-span-2 pt-2">
+                <label className="flex items-start gap-2.5 text-xs leading-relaxed text-[#4A5565]">
+                  <input
+                    type="checkbox"
+                    checked={form.consentAccepted}
+                    onChange={(e) =>
+                      setForm((p) => ({
+                        ...p,
+                        consentAccepted: e.target.checked,
+                      }))
+                    }
+                    className="mt-0.5"
+                  />
+                  <span>
+                    I consent to NewLife Matrimony collecting and processing my
+                    profile details solely for matrimonial matchmaking, in
+                    accordance with the{" "}
+                    <Link
+                      href="/privacy-policy"
+                      className="font-semibold text-[#1E5B46] underline"
+                    >
+                      Privacy Policy
+                    </Link>
+                    .
+                  </span>
+                </label>
               </div>
             </div>
           )}

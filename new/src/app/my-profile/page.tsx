@@ -116,6 +116,33 @@ export default function MyProfilePage() {
     }
   }
 
+  async function handleExportData() {
+    const res = await fetch("/api/profiles/me/export", { cache: "no-store" });
+    if (!res.ok) return;
+    const json = await res.json();
+    const blob = new Blob([JSON.stringify(json, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "newlife-my-data.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function handleDeleteAccount() {
+    const confirmed = window.confirm(
+      "Are you sure you want to withdraw consent and deactivate/delete your account? This will sign you out and hide your profile."
+    );
+    if (!confirmed) return;
+    const res = await fetch("/api/profiles/me", { method: "DELETE" });
+    if (res.ok) {
+      router.push("/");
+      router.refresh();
+    }
+  }
+
   if (loading) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-10">
@@ -208,6 +235,31 @@ export default function MyProfilePage() {
                 })}
               </div>
             )}
+          </div>
+          <div className="rounded-xl border border-[#E5DFD2] bg-white p-6">
+            <h3 className="text-xs font-semibold tracking-wider text-[#1E5B46] uppercase">
+              Privacy &amp; Data Controls
+            </h3>
+            <p className="mt-1.5 text-xs text-[#76808F]">
+              Access a copy of your personal data or withdraw consent and
+              deactivate your account.
+            </p>
+            <div className="mt-4 space-y-2">
+              <button
+                type="button"
+                onClick={handleExportData}
+                className="flex min-h-[38px] w-full items-center justify-center rounded-lg border border-[#E5DFD2] text-xs font-semibold text-[#1E5B46] hover:border-[#1E5B46]"
+              >
+                Download My Data (JSON)
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteAccount}
+                className="flex min-h-[38px] w-full items-center justify-center rounded-lg border border-red-200 bg-red-50 text-xs font-semibold text-red-700 hover:bg-red-100"
+              >
+                Withdraw Consent &amp; Delete Account
+              </button>
+            </div>
           </div>
         </aside>
 

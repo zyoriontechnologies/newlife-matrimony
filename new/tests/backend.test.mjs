@@ -208,3 +208,43 @@ test("Webhook HMAC signature verification rejects tampered payload", () => {
   assert.equal(checkSig(body, validSig), true);
   assert.equal(checkSig(body, "tampered_sig"), false);
 });
+
+test("File upload magic-byte validation rejects spoofed non-image content", () => {
+  function hasValidImageMagicBytes(buf) {
+    if (buf.length < 12) return false;
+    if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return true;
+    if (
+      buf[0] === 0x89 &&
+      buf[1] === 0x50 &&
+      buf[2] === 0x4e &&
+      buf[3] === 0x47
+    ) {
+      return true;
+    }
+    if (
+      buf.subarray(0, 4).toString("ascii") === "RIFF" &&
+      buf.subarray(8, 12).toString("ascii") === "WEBP"
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  const validPng = Buffer.from([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
+  ]);
+  const spoofedHtml = Buffer.from("<script>alert(1)</script>");
+
+  assert.equal(hasValidImageMagicBytes(validPng), true);
+  assert.equal(hasValidImageMagicBytes(spoofedHtml), false);
+});
+
+test("Next.js config enforces security headers", () => {
+  const cfg = fs.readFileSync(
+    path.join(process.cwd(), "next.config.ts"),
+    "utf-8"
+  );
+  assert.match(cfg, /X-Frame-Options/);
+  assert.match(cfg, /X-Content-Type-Options/);
+  assert.match(cfg, /Strict-Transport-Security/);
+});

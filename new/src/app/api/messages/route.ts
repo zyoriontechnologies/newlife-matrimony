@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
+import { findProfileById } from "@/lib/db";
 import {
   listConversationsForUser,
   listMessagesInConversation,
@@ -37,6 +38,13 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "Receiver and message body are required." },
         { status: 400 }
+      );
+    }
+    const receiver = await findProfileById(String(receiverId));
+    if (!receiver || receiver.gender === session.gender) {
+      return NextResponse.json(
+        { error: "Recipient profile is not eligible for messaging." },
+        { status: 403 }
       );
     }
     const result = await sendMessageBetweenUsers(

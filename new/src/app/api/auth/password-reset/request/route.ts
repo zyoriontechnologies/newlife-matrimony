@@ -25,10 +25,12 @@ export async function POST(request: Request) {
 
     const profile = await findProfileByIdentifier(identifier);
     if (!profile) {
-      return NextResponse.json(
-        { error: "No account found for this Email or Phone." },
-        { status: 404 }
-      );
+      // Prevent account enumeration
+      return NextResponse.json({
+        ok: true,
+        message:
+          "If an account exists for this Email or Phone, a recovery code has been sent.",
+      });
     }
 
     const channel: OtpChannel = identifier.includes("@") ? "email" : "sms";

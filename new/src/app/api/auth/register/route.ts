@@ -45,6 +45,7 @@ export async function POST(request: Request) {
       family_details,
       partner_preferences,
       photos,
+      consentAccepted,
     } = body;
 
     if (
@@ -124,6 +125,12 @@ export async function POST(request: Request) {
       ...(family_details ? { family_details } : {}),
       ...(partner_preferences ? { partner_preferences } : {}),
       ...(Array.isArray(photos) ? { photos: photos.slice(0, 5) } : {}),
+      ...(consentAccepted
+        ? {
+            consent_accepted_at: new Date().toISOString(),
+            consent_version: "2026-dpdp-v1",
+          }
+        : {}),
     });
 
     const token = await signSessionToken({
