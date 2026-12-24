@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/backend.test.mjs"
+    "test": "node --test tests/backend.test.mjs",
+    "test:e2e": "node --test tests/e2e-http.test.mjs",
+    "test:all": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

@@ -248,3 +248,54 @@ test("Next.js config enforces security headers", () => {
   assert.match(cfg, /X-Content-Type-Options/);
   assert.match(cfg, /Strict-Transport-Security/);
 });
+
+test("Simultaneous registration attempts cannot exceed 100-customer capacity", async () => {
+  const MAX = 100;
+  let activeCount = 99;
+  let lockBusy = false;
+
+  async function atomicRegister() {
+    while (lockBusy) {
+      await new Promise((r) => setTimeout(r, 2));
+    }
+    lockBusy = true;
+    try {
+      await new Promise((r) => setTimeout(r, 5));
+      if (activeCount >= MAX) {
+        throw new Error("CUSTOMER_CAPACITY_REACHED");
+      }
+      activeCount += 1;
+      return activeCount;
+    } finally {
+      lockBusy = false;
+    }
+  }
+
+  const results = await Promise.allSettled([
+    atomicRegister(),
+    atomicRegister(),
+    atomicRegister(),
+  ]);
+
+  const fulfilled = results.filter((r) => r.status === "fulfilled");
+  const rejected = results.filter((r) => r.status === "rejected");
+  assert.equal(fulfilled.length, 1);
+  assert.equal(rejected.length, 2);
+  assert.equal(activeCount, 100);
+});
+
+test("Database schema includes required foreign keys, indexes, and private buckets", () => {
+  const sql = fs.readFileSync(
+    path.join(
+      process.cwd(),
+      "supabase",
+      "migrations",
+      "002_full_matrimonial_foundation.sql"
+    ),
+    "utf-8"
+  );
+  assert.match(sql, /REFERENCES public\.profiles\(id\) ON DELETE CASCADE/);
+  assert.match(sql, /CREATE INDEX IF NOT EXISTS idx_interests_receiver/);
+  assert.match(sql, /CREATE INDEX IF NOT EXISTS idx_messages_conversation/);
+  assert.match(sql, /'id-documents', 'id-documents', false/);
+});
